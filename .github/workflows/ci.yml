@@ -768,7 +768,10 @@ jobs:
         # op_*: tests/test_image_operators.py integration tests, one shard per operator family (the evaluator's
         # verification on hidden-eval seeds 100-102: clean passes, every strength of every fault fails);
         # q_*: the benign qualification (dev seeds 0-29) of each image benign type (scripts/qualify_image_benign.py).
-        job: [op_clean, op_tag, op_flip, op_decay, op_metric, op_crash,
+        # op_roundtrip: tests/test_verify_repair.py's oracle round trip (build the case, apply the operator's own
+        # oracle repair, verify_repair -> recovered) for the seven image fault operators (controls excluded: no
+        # recovery path, and --fail-on-skip would fail on their by-design skip).
+        job: [op_clean, op_tag, op_flip, op_decay, op_metric, op_crash, op_roundtrip,
               q_bs256, q_ep10, q_wd1e3, q_do01, q_lr004, q_clip1, q_schedule_noop]
     steps:
       - uses: actions/checkout@v4
@@ -794,6 +797,7 @@ jobs:
             op_crash)  K="channel_mismatch or crash_log" ;;
           esac
           case "${{ matrix.job }}" in
+            op_roundtrip) CMD="python -m pytest -v -p no:cacheprovider --fail-on-skip -m image_native tests/test_verify_repair.py -k 'oracle_round_trips and not control' --junitxml=out/${{ matrix.job }}.xml" ;;
             op_*) CMD="python -m pytest -v -p no:cacheprovider --fail-on-skip -m image_native tests/test_image_operators.py -k '$K' --junitxml=out/${{ matrix.job }}.xml" ;;
             q_*)  CMD="python scripts/qualify_image_benign.py --types ${{ matrix.job }} --out out/${{ matrix.job }}.json"
                   CMD="${CMD/--types q_/--types }" ;;
