@@ -710,10 +710,15 @@ def _oracle_repairs() -> dict:
     ~4 times; DECISIONS 2026-09-20). Each faulty operator's patch is its own
     ``oracle_repair()["patches"]``, built at ``moderate`` strength. A new operator
     is covered automatically — nothing to remember to update.
+
+    EVERY workload group (``group=None``): ``all_operator_ids()`` became group-scoped
+    (default workload 1) in the Part 3 re-freeze, which silently dropped the seven
+    image fault operators from this table (nightly red from 2026-10; DECISIONS
+    2026-12-17). ``test_round_trip_covers_every_registered_operator_of_both_workloads`` pins it.
     """
     from operators.registry import all_operator_ids, get_operator
     out = {}
-    for op_id in all_operator_ids():
+    for op_id in all_operator_ids(group=None):
         op = get_operator(op_id)
         if op.layer == "control":
             continue
@@ -740,30 +745,103 @@ def test_verify_repair_rejects_unknown_workload(tmp_path):
 
 
 def _setup_tmp_workload(tmp: Path, family: str = "tabular_adult") -> Path:
-    """Mirror a workload family into a temp project root. The neutral family shares
-    tabular_adult's data + reference, so those are always taken from tabular_adult;
-    train.py/config.yaml/datautil.py come from the requested family (symlinks are
-    followed by copy2, so the shared config/datautil resolve to identical content)."""
+    """Mirror a workload family into a temp project root, as laid out in the repo. A
+    neutral family shares its descriptive twin's data + reference (``reference/`` is a
+    symlink to the twin's, mirrored here); the workload source files come from the
+    requested family (copy2 follows symlinks, so shared config/datautil resolve to
+    identical content). Works for both workload groups (tabular_adult, image_fmnist)."""
+    from harness.build_case import _workload_files
+
+    base = family.removesuffix("_neutral")
     src = WORKLOAD_DIR.parent / family
-    data_dir = WORKLOAD_DIR / ".data"
-    hidden_dir = WORKLOAD_DIR / ".hidden_data"
+    base_src = WORKLOAD_DIR.parent / base
+    data_dir = base_src / ".data"
+    hidden_dir = base_src / ".hidden_data"
     if not data_dir.exists() or not hidden_dir.exists():
-        pytest.skip("Data not prepared; run `make data` first.")
+        pytest.skip(f"{base} data not prepared (python workloads/{base}/data_prep.py --workload-dir workloads/{base}).")
+
+    # The base family's committed reference, mirrored under the temp root.
+    base_ref = tmp / "workloads" / base / "reference"
+    if not base_ref.exists():
+        base_ref.mkdir(parents=True)
+        for fname in ("stats.yaml", "data_manifest.yaml"):
+            shutil.copy2(base_src / "reference" / fname, base_ref / fname)
 
     wl = tmp / "workloads" / family
-    wl.mkdir(parents=True)
-    for fname in ["train.py", "config.yaml", "datautil.py"]:
+    wl.mkdir(parents=True, exist_ok=True)
+    for fname in _workload_files(src):          # image_fmnist has no datautil.py
         shutil.copy2(src / fname, wl / fname)
-    (wl / "reference").mkdir()
-    shutil.copy2(src / "reference" / "stats.yaml", wl / "reference" / "stats.yaml")
+    if family != base:
+        # As in the repo: a neutral family's reference/ IS its descriptive twin's (a symlink), which is what the
+        # CI reference-change-guard watches. A private copy here would be an unguarded path and is refused.
+        (wl / "reference").symlink_to(Path("..") / base / "reference")
     (wl / ".data").symlink_to(data_dir.resolve())
     (wl / ".hidden_data").symlink_to(hidden_dir.resolve())
     return wl
 
 
 def _all_registered_operators():
+    """Every registered operator; image-workload ones are marked ``image_native`` — they train the CNN on
+    FMNIST, which the nightly lane does not prepare, and run on AMD in the dispatch lane (image-step4,
+    shard ``op_roundtrip``) like the image operators' other training proofs."""
     from harness.build_case import _OPERATOR_REGISTRY
-    return sorted(_OPERATOR_REGISTRY)
+    from operators.registry import workload_group
+    return [pytest.param(o, marks=pytest.mark.image_native) if workload_group(o) == "image_fmnist" else o
+            for o in sorted(_OPERATOR_REGISTRY)]
+
+
+# The round trip's coverage, PINNED as literals (not derived): a registry or table that shrinks — an operator
+# dropped, a group filtered out (the 2026-10 failure mode) — fails here loudly instead of checking less.
+EXPECTED_FAULT_OPERATORS = {
+    "tabular_adult": {"crash.shape_mismatch.v1", "silent.data_leakage.v1", "silent.data_leakage_neutral.v1",
+                      "silent.label_corruption.v1", "silent.lr_warmup.v1", "silent.metric_inflation.v1"},
+    "image_fmnist": {"crash.channel_mismatch.v1", "silent.confident_subset.v1", "silent.confident_subset_neutral.v1",
+                     "silent.decay_unit.v1", "silent.label_flip.v1", "silent.pixel_tag_leakage.v1",
+                     "silent.pixel_tag_leakage_neutral.v1"},
+}
+EXPECTED_CONTROL_OPERATORS = {
+    "tabular_adult": {"control.healthy.v1", "control.benign_bs128.v1", "control.benign_clip1.v1",
+                      "control.benign_do01.v1", "control.benign_ep25.v1", "control.benign_lr005.v1",
+                      "control.benign_wd5e4.v1"},
+    "image_fmnist": {"control.healthy_image.v1", "control.benign_img_bs256.v1", "control.benign_img_clip1.v1",
+                     "control.benign_img_do01.v1", "control.benign_img_ep10.v1", "control.benign_img_lr004.v1",
+                     "control.benign_img_sched_noop.v1", "control.benign_img_wd1e3.v1"},
+}
+
+
+def _params_by_lane():
+    """(nightly ids, image_native ids) as the round-trip parametrization assigns them."""
+    nightly, image = set(), set()
+    for p in _all_registered_operators():
+        if isinstance(p, str):
+            nightly.add(p)
+        else:
+            (image if any(m.name == "image_native" for m in p.marks) else nightly).add(p.values[0])
+    return nightly, image
+
+
+def test_round_trip_covers_every_registered_operator_of_both_workloads():
+    """Fast-lane pin: the round trip parametrizes EXACTLY the pinned operators of both workloads (6 workload-1 + 7
+    image fault operators, plus the controls it skips by design), every fault operator has a non-empty oracle
+    patch, and each lands in the lane that can train it (workload 1 nightly, image on AMD dispatch)."""
+    from operators.registry import workload_group
+    want_fault = set().union(*EXPECTED_FAULT_OPERATORS.values())
+    want_all = want_fault | set().union(*EXPECTED_CONTROL_OPERATORS.values())
+    assert len(EXPECTED_FAULT_OPERATORS["tabular_adult"]) == 6 and len(EXPECTED_FAULT_OPERATORS["image_fmnist"]) == 7
+
+    nightly, image = _params_by_lane()
+    assert nightly | image == want_all, (f"round trip parametrization drifted: missing {sorted(want_all - nightly - image)}, "
+                                         f"unexpected {sorted((nightly | image) - want_all)}")
+    for group, ops in EXPECTED_FAULT_OPERATORS.items():
+        assert all(workload_group(o) == group for o in ops), f"an operator changed workload group ({group})"
+    assert EXPECTED_FAULT_OPERATORS["tabular_adult"] <= nightly
+    assert EXPECTED_FAULT_OPERATORS["image_fmnist"] <= image
+    assert not (image & EXPECTED_FAULT_OPERATORS["tabular_adult"])
+
+    assert set(_ORACLE_REPAIRS) == want_fault, (f"oracle table drifted: missing {sorted(want_fault - set(_ORACLE_REPAIRS))}, "
+                                                f"unexpected {sorted(set(_ORACLE_REPAIRS) - want_fault)}")
+    empty = [o for o, (_, patch) in _ORACLE_REPAIRS.items() if not patch]
+    assert not empty, f"an empty oracle patch would round-trip vacuously: {empty}"
 
 
 @pytest.mark.parametrize("operator_id", _all_registered_operators())
