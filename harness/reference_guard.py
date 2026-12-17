@@ -33,8 +33,16 @@ def unguarded_files(project_root: Path, workload_name: str, ci_root: Path = REPO
     """Committed reference files of ``workload_name`` the guard does NOT watch (empty = guarded)."""
     root = Path(project_root).resolve()
     ref = Path(os.path.realpath(root / "workloads" / workload_name / "reference"))
+    # The guard pattern is a repo-relative path (`workloads/<name>/reference/<file>`). Derive it from the REAL
+    # reference location — whose workload is the one the CI guard must watch — not from `relative_to(project_root)`:
+    # a project whose workload DIRECTORY is a symlink (e.g. a test's temp project linking the repo workload) resolves
+    # outside the project root, and `relative_to` raised a bare ValueError instead of a verdict.
+    if ref.name != "reference" or ref.parent.parent.name != "workloads":
+        raise SystemExit(
+            f"FATAL: {workload_name}'s reference resolves to {ref}, which is not a `workloads/<name>/reference` "
+            "directory — the CI reference-change-guard cannot be checked against it.")
     pat = guard_pattern(ci_root)
-    rel = [str((ref / f).relative_to(root)) for f in ("stats.yaml", "data_manifest.yaml")]
+    rel = [f"workloads/{ref.parent.name}/reference/{f}" for f in ("stats.yaml", "data_manifest.yaml")]
     return [r for r in rel if not pat.search(r)]
 
 
