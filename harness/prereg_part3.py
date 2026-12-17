@@ -369,13 +369,15 @@ def spans_both_protocols(recs) -> bool:
     return {STATIC, REACT} <= agents
 
 
-def combined_report(root, sweeps=PART3_SWEEPS) -> str:
+def combined_report(root, sweeps=PART3_SWEEPS, load=None) -> str:
     """The pre-registered H13a–H17 section computed over the Part 3 sweeps TOGETHER (the locked family), rendered by
-    the same report code as every generated report."""
+    the same report code as every generated report. ``load(root, name)`` returns one sweep's records; the default reads
+    results/ + cases/ (the author's path), ``combined_report_from_release`` reads the sanitized releases."""
     from harness import report_gen
+    load = load or ss.load_from_cases
     recs = []
     for name in sweeps:
-        recs += ss.load_from_cases(root, name)
+        recs += load(root, name)
     recs = [r for r in recs if not r.get("_exploratory")]
     counts = {name: sum(1 for r in recs if (r.get("conditions") or {}).get("sweep_name") == name) for name in sweeps}
     head = ["# Stage 4 Part 3 — pre-registered verdicts (computed over both sweeps)", "",
@@ -384,6 +386,20 @@ def combined_report(root, sweeps=PART3_SWEEPS) -> str:
             + "; do NOT hand-edit. The family, thresholds and rules are the locked ones (docs/HYPOTHESES.md, "
             "\"Stage 4 Part 3 — PRE-REGISTRATION\"; harness/prereg_part3.py).", ""]
     return "\n".join(head + report_gen._prereg_part3_tables(recs)) + "\n"
+
+
+def release_dir(root, name):
+    from pathlib import Path
+    return Path(root) / "results_release" / name
+
+
+def combined_report_from_release(root, sweeps=PART3_SWEEPS) -> str:
+    """The same document, FROM THE RELEASES ALONE (results_release/<sweep>/ — no cases/, results/ or registry): the
+    external-reviewer path, checked byte-for-byte by scripts/rebuild_part3_verdicts.py."""
+    missing = [n for n in sweeps if not (release_dir(root, n) / "trials").is_dir()]
+    if missing:
+        raise FileNotFoundError(f"no release for {missing} under {release_dir(root, '')}")
+    return combined_report(root, sweeps, load=lambda r, n: ss.load_from_release(release_dir(r, n)))
 
 
 def main() -> int:
