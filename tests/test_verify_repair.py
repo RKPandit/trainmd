@@ -714,7 +714,7 @@ def _oracle_repairs() -> dict:
     EVERY workload group (``group=None``): ``all_operator_ids()`` became group-scoped
     (default workload 1) in the Part 3 re-freeze, which silently dropped the seven
     image fault operators from this table (nightly red from 2026-10; DECISIONS
-    2026-12-17). ``test_oracle_table_covers_every_registered_fault_operator`` pins it.
+    2026-12-17). ``test_round_trip_covers_every_registered_operator_of_both_workloads`` pins it.
     """
     from operators.registry import all_operator_ids, get_operator
     out = {}
@@ -790,16 +790,58 @@ def _all_registered_operators():
             for o in sorted(_OPERATOR_REGISTRY)]
 
 
-def test_oracle_table_covers_every_registered_fault_operator():
-    """Fast-lane pin: the derived oracle table holds EVERY non-control operator of EVERY workload group (the
-    round-trip test only says so after training, in the slow lanes)."""
-    from harness.build_case import _OPERATOR_REGISTRY
-    faulty = {o for o, cls in _OPERATOR_REGISTRY.items() if cls().layer != "control"}
-    assert set(_ORACLE_REPAIRS) == faulty
-    assert {"silent.pixel_tag_leakage.v1", "silent.label_flip.v1", "silent.decay_unit.v1",
-            "silent.confident_subset.v1", "crash.channel_mismatch.v1", "silent.pixel_tag_leakage_neutral.v1",
-            "silent.confident_subset_neutral.v1", "silent.data_leakage_neutral.v1"} <= set(_ORACLE_REPAIRS)
-    assert all(patch for _, patch in _ORACLE_REPAIRS.values()), "an empty oracle patch would round-trip vacuously"
+# The round trip's coverage, PINNED as literals (not derived): a registry or table that shrinks — an operator
+# dropped, a group filtered out (the 2026-10 failure mode) — fails here loudly instead of checking less.
+EXPECTED_FAULT_OPERATORS = {
+    "tabular_adult": {"crash.shape_mismatch.v1", "silent.data_leakage.v1", "silent.data_leakage_neutral.v1",
+                      "silent.label_corruption.v1", "silent.lr_warmup.v1", "silent.metric_inflation.v1"},
+    "image_fmnist": {"crash.channel_mismatch.v1", "silent.confident_subset.v1", "silent.confident_subset_neutral.v1",
+                     "silent.decay_unit.v1", "silent.label_flip.v1", "silent.pixel_tag_leakage.v1",
+                     "silent.pixel_tag_leakage_neutral.v1"},
+}
+EXPECTED_CONTROL_OPERATORS = {
+    "tabular_adult": {"control.healthy.v1", "control.benign_bs128.v1", "control.benign_clip1.v1",
+                      "control.benign_do01.v1", "control.benign_ep25.v1", "control.benign_lr005.v1",
+                      "control.benign_wd5e4.v1"},
+    "image_fmnist": {"control.healthy_image.v1", "control.benign_img_bs256.v1", "control.benign_img_clip1.v1",
+                     "control.benign_img_do01.v1", "control.benign_img_ep10.v1", "control.benign_img_lr004.v1",
+                     "control.benign_img_sched_noop.v1", "control.benign_img_wd1e3.v1"},
+}
+
+
+def _params_by_lane():
+    """(nightly ids, image_native ids) as the round-trip parametrization assigns them."""
+    nightly, image = set(), set()
+    for p in _all_registered_operators():
+        if isinstance(p, str):
+            nightly.add(p)
+        else:
+            (image if any(m.name == "image_native" for m in p.marks) else nightly).add(p.values[0])
+    return nightly, image
+
+
+def test_round_trip_covers_every_registered_operator_of_both_workloads():
+    """Fast-lane pin: the round trip parametrizes EXACTLY the pinned operators of both workloads (6 workload-1 + 7
+    image fault operators, plus the controls it skips by design), every fault operator has a non-empty oracle
+    patch, and each lands in the lane that can train it (workload 1 nightly, image on AMD dispatch)."""
+    from operators.registry import workload_group
+    want_fault = set().union(*EXPECTED_FAULT_OPERATORS.values())
+    want_all = want_fault | set().union(*EXPECTED_CONTROL_OPERATORS.values())
+    assert len(EXPECTED_FAULT_OPERATORS["tabular_adult"]) == 6 and len(EXPECTED_FAULT_OPERATORS["image_fmnist"]) == 7
+
+    nightly, image = _params_by_lane()
+    assert nightly | image == want_all, (f"round trip parametrization drifted: missing {sorted(want_all - nightly - image)}, "
+                                         f"unexpected {sorted((nightly | image) - want_all)}")
+    for group, ops in EXPECTED_FAULT_OPERATORS.items():
+        assert all(workload_group(o) == group for o in ops), f"an operator changed workload group ({group})"
+    assert EXPECTED_FAULT_OPERATORS["tabular_adult"] <= nightly
+    assert EXPECTED_FAULT_OPERATORS["image_fmnist"] <= image
+    assert not (image & EXPECTED_FAULT_OPERATORS["tabular_adult"])
+
+    assert set(_ORACLE_REPAIRS) == want_fault, (f"oracle table drifted: missing {sorted(want_fault - set(_ORACLE_REPAIRS))}, "
+                                                f"unexpected {sorted(set(_ORACLE_REPAIRS) - want_fault)}")
+    empty = [o for o, (_, patch) in _ORACLE_REPAIRS.items() if not patch]
+    assert not empty, f"an empty oracle patch would round-trip vacuously: {empty}"
 
 
 @pytest.mark.parametrize("operator_id", _all_registered_operators())
