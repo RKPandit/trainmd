@@ -123,8 +123,13 @@ image-digest:
 	@echo "digest: $(IMAGE_DIGEST)"
 	@echo "committed:"; cat docker/IMAGE_DIGEST 2>/dev/null || echo "  (docker/IMAGE_DIGEST not written yet)"
 
+# Adult is read from the vendored, pinned OpenML cache (DECISIONS 2026-12-17), so its prep runs with the container's
+# network DISABLED — any download attempt fails the step. image_fmnist still downloads its checksum-verified sources.
+DATA_NETWORK = $(if $(filter tabular_adult,$(WORKLOAD)),--network none,)
 docker-data:
-	$(DOCKER_RUN) python $(WORKLOAD_DIR)/data_prep.py --workload-dir $(WORKLOAD_DIR)
+	docker run --rm --platform $(PLATFORM) --user $(DOCKER_USER) -e HOME=/tmp $(DATA_NETWORK) \
+		-e TRAINMD_IN_CONTAINER=1 -e TRAINMD_IMAGE_DIGEST="$(IMAGE_DIGEST)" \
+		-v "$(PWD)":/work -w /work $(IMAGE) python $(WORKLOAD_DIR)/data_prep.py --workload-dir $(WORKLOAD_DIR)
 
 # The neutral-key workload family (tabular_adult_neutral) shares tabular_adult's
 # generated data + committed reference; link the (gitignored) data dirs after data prep.
