@@ -9,6 +9,12 @@ step and is never called from inside the workspace image.
 Visible data (.data/) is mounted into the workspace.  Hidden holdout data
 (.hidden_data/) is mounted ONLY into the evaluator container — the workspace
 never sees it.
+
+NO NETWORK (DECISIONS 2026-12-17): Adult is read from the vendored, sha256-pinned
+scikit-learn OpenML cache in ``openml_cache/`` (see its README). Every cached file
+is verified against ``openml_cache/SHA256SUMS`` before ``fetch_openml`` runs, and
+scikit-learn only downloads a file that is absent from its cache — so a verified
+cache means no download is possible.
 """
 from __future__ import annotations
 
@@ -101,8 +107,40 @@ def _assert_pinned_data(workload_dir: Path, data_dir: Path, hidden_dir: Path) ->
           f"({len(actual)} splits).")
 
 
+OPENML_CACHE_DIRNAME = "openml_cache"
+
+
+def verify_openml_cache(workload_dir: Path) -> Path:
+    """Verify the vendored OpenML cache against its committed SHA256SUMS; return its data_home.
+
+    Fails loudly if the pin file is absent, if any pinned file is missing or differs, or if
+    the cache holds an UNPINNED file (scikit-learn would read whatever is there).
+    """
+    cache = workload_dir / OPENML_CACHE_DIRNAME
+    sums = cache / "SHA256SUMS"
+    if not sums.is_file():
+        raise SystemExit(f"FATAL: no vendored OpenML cache pin at {sums} — refusing to fetch Adult from the network.")
+    pinned = {}
+    for line in sums.read_text().splitlines():
+        if line.strip():
+            digest, rel = line.split(maxsplit=1)
+            pinned[rel.strip()] = digest
+    # Dotfiles (e.g. a Finder .DS_Store) are never read by scikit-learn; everything else must be pinned.
+    present = {str(p.relative_to(cache)) for p in (cache / "openml").rglob("*")
+               if p.is_file() and not p.name.startswith(".")}
+    problems = [f"  missing: {rel}" for rel in sorted(set(pinned) - present)]
+    problems += [f"  unpinned file in cache: {rel}" for rel in sorted(present - set(pinned))]
+    problems += [f"  sha256 mismatch: {rel}" for rel in sorted(set(pinned) & present)
+                 if sha256_file(cache / rel) != pinned[rel]]
+    if problems:
+        raise SystemExit(f"FATAL: vendored OpenML cache {cache} does not match {sums.name}:\n" + "\n".join(problems)
+                         + "\n  Do NOT re-fetch from the network to repair it; restore the committed cache.")
+    print(f"Vendored OpenML cache verified ({len(pinned)} files, {sums.name}).")
+    return cache
+
+
 def prepare(workload_dir: Path, force: bool = False) -> Path:
-    """Download, preprocess, and save Adult dataset splits.
+    """Load (vendored cache, no network), preprocess, and save Adult dataset splits.
 
     Returns the path to the visible data directory.
     """
@@ -130,10 +168,11 @@ def prepare(workload_dir: Path, force: bool = False) -> Path:
     hidden_dir.mkdir(parents=True, exist_ok=True)
 
     # ------------------------------------------------------------------
-    # Download from OpenML (pinned version)
+    # Load from the vendored, pinned OpenML cache (pinned version) — never the network
     # ------------------------------------------------------------------
+    data_home = verify_openml_cache(workload_dir)
     print(
-        f"Fetching Adult dataset from OpenML "
+        f"Loading Adult from the vendored OpenML cache "
         f"(name={split_cfg['openml_name']!r}, version={split_cfg['openml_version']})..."
     )
     dataset = fetch_openml(
@@ -141,6 +180,7 @@ def prepare(workload_dir: Path, force: bool = False) -> Path:
         version=split_cfg["openml_version"],
         as_frame=True,
         parser="auto",
+        data_home=str(data_home),
     )
 
     df: pd.DataFrame = dataset.frame.copy()
