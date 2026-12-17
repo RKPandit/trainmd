@@ -1,4 +1,4 @@
-.PHONY: docker-verify-native docker-verify-export docker-qualify-benign docker-b2plus-report data reference build-case verify-repair run-agent smoke score verify validate validate-all clean test \
+.PHONY: verify-part3-verdicts docker-verify-native docker-verify-export docker-qualify-benign docker-b2plus-report data reference build-case verify-repair run-agent smoke score verify validate validate-all clean test \
 	image image-digest docker-data docker-reference docker-build-case docker-validate-all \
 	docker-gate-known-answer docker-audit-index docker-test docker-sweep docker-shell \
 	docker-build-all-cases docker-case-margins \
@@ -195,6 +195,10 @@ rebuild-tables:
 # (DECISIONS 2026-09-23): the same rebuild_tables byte-match CI runs for the committed releases.
 verify-release:
 	python scripts/rebuild_tables.py --sweep $(NAME)
+# The Part 3 pre-registered verdicts span both Part 3 sweeps: rebuild them from the two local releases alone and
+# byte-match docs/audits/stage4_part3_verdicts.md (the external-reviewer path for the verdicts).
+verify-part3-verdicts:
+	python scripts/rebuild_part3_verdicts.py
 # Blind human-audit sheet + sealed key, LOCAL ONLY (gitignored; never commit): audit/local/$(NAME)/
 audit-sheet:
 	python scripts/build_audit_pack.py --sweep $(NAME)
