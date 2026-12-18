@@ -635,6 +635,9 @@ def generate_from_release(release_dir: Path, name: str) -> str:
     return generate(records, meta)
 
 
+PART2_SWEEPS = ("stage4_part2", "stage4_part2_react")     # the sweeps H11 / H12 were registered on (workload 1)
+
+
 def _prereg_part2_tables(records) -> list[str]:
     """Stage 4 Part 2 pre-registered verdicts (harness/prereg_part2.py): H11, H12 — rendered only when a Part 2
     confirmatory condition is present, so every earlier report is byte-identical. H11/H12 are defined on the
@@ -642,6 +645,9 @@ def _prereg_part2_tables(records) -> list[str]:
     never renders verdicts, only the not-applicable note (author 2026-09-29: "UNTESTABLE" is a verdict term and
     would misstate H11/H12)."""
     from harness import prereg_part2 as p2
+    # Only the Part 2 sweeps' own records (2026-12-17): Part 3 reuses the Luna none / medium conditions, so a
+    # condition match alone rendered H11 / H12 on IMAGE data (never registered). The verdict code is unchanged.
+    records = [r for r in records if (r.get("conditions") or {}).get("sweep_name") in PART2_SWEEPS]
     if not p2.present(records):
         return []
     if not any(r.get("_agent") == p2.AGENT and p2.present([r]) for r in records):

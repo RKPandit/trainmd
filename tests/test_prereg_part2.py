@@ -168,6 +168,7 @@ def test_report_renders_part2_section_and_not_part1():
     recs = _world("H11", LOW, HIGH) + _world("H12", LOW, HIGH, seed=1)
     for r in recs:
         r["_provider"] = "openai" if r["model"]["model_id"].startswith("gpt") else "anthropic"
+        r.setdefault("conditions", {})["sweep_name"] = "stage4_part2"
     part2 = report_gen._prereg_part2_tables(recs)
     assert any("Stage 4 Part 2" in ln for ln in part2) and any("H11" in ln and "CONFIRMING" in ln for ln in part2)
     assert report_gen._prereg_part1_tables(recs) == []          # no Haiku → Part 1 verdicts never render here
@@ -181,6 +182,7 @@ def test_a_descriptive_sweep_never_renders_preregistered_verdicts():
     recs = _world("H11", LOW, HIGH) + _world("H12", LOW, HIGH, seed=1)
     for r in recs:
         r["_agent"] = "react"
+        r.setdefault("conditions", {})["sweep_name"] = "stage4_part2_react"
     assert p2.present(recs)
     out = "\n".join(report_gen._prereg_part2_tables(recs))
     assert p2.DESCRIPTIVE_SWEEP_NOTE in out
@@ -190,3 +192,18 @@ def test_a_descriptive_sweep_never_renders_preregistered_verdicts():
     # one static trial of a Part 2 condition makes it a confirmatory sweep again: verdicts render
     recs[0]["_agent"] = "static"
     assert any("Pre-registered verdicts" in ln for ln in report_gen._prereg_part2_tables(recs))
+
+
+def test_part2_section_renders_only_for_the_part2_sweeps():
+    """Regression (2026-12-17): Part 3 reuses Part 2's Luna none / medium conditions, so a condition match alone
+    rendered H11 / H12 on the IMAGE sweeps (stage4_part3_static showed H11 CONFIRMING — never registered there).
+    The section is computed only from the Part 2 sweeps' own records."""
+    from harness import report_gen
+    recs = _world("H11", LOW, HIGH) + _world("H12", LOW, HIGH, seed=1)
+    for sweep in ("stage4_part3_static", "stage4_part3_react", "stage4_part1", None):
+        for r in recs:
+            r.setdefault("conditions", {})["sweep_name"] = sweep
+        assert report_gen._prereg_part2_tables(recs) == [], sweep
+    for r in recs:
+        r["conditions"]["sweep_name"] = "stage4_part2"
+    assert any("Pre-registered verdicts (Stage 4 Part 2)" in ln for ln in report_gen._prereg_part2_tables(recs))
