@@ -661,29 +661,6 @@ _not available: needs react+static; present ['static']_
 | openai | static | rule.v2 | 504 | 0/504 (0.000) | 1.000 | 1.000 | 0.835 | 0.835 |
 | openai | static | stats.v2 | 504 | 4/504 (0.008) | 0.976 | 0.984 | 0.855 | 0.862 |
 
-## Pre-registered verdicts (Stage 4 Part 2) — computed mechanically
-
-> Off-anchor detection, end-to-end, static, non-crash faulty cases; D = mean over ELIGIBLE mechanisms (less-reasoning upper bound < 0.85; ≥ 2 required); Δ = D(more) − D(less), paired case bootstrap stratified by mechanism (B = 10,000); Holm over the testable hypotheses (α = 0.05); shown small = 95% interval inside ±0.15.
-
-### H11 — GPT-5.6 Luna — reasoning none vs medium (both strict): **CONFIRMING**
-
-- Holm-rejected; Δ in the declared direction (more reasoning, higher detection)
-- Δ = 0.243 [0.139, 0.347]; two-sided p = 0.0000; Holm m = 1; clusters {'data_leakage': 36, 'metric_inflation': 36}
-
-| mechanism | less-reasoning off detection [95% CI] | carries the decision | Δ (descriptive) [95% CI] |
-|---|---|---|---|
-| data_leakage | 0.694 [0.556, 0.819] | yes | 0.181 [0.042, 0.319] |
-| label_corruption | 1.000 [0.815, 1.000] | no | 0.000 [0.000, 0.000] |
-| lr_decay_unit | 1.000 [0.815, 1.000] | no | 0.000 [0.000, 0.000] |
-| metric_inflation | 0.153 [0.056, 0.264] | yes | 0.306 [0.167, 0.458] |
-
-### H12 — Sonnet 5 — thinking off vs xhigh: **UNTESTABLE**
-
-- no headroom — untestable (missing: no primary trials for one condition)
-
-| mechanism | less-reasoning off detection [95% CI] | carries the decision | Δ (descriptive) [95% CI] |
-|---|---|---|---|
-
 ## Stage 4 Part 3 — H13a–H17
 
 The pre-registered Part 3 verdicts span BOTH Part 3 sweeps — H15 pools static and ReAct, H17 compares them, H13a / H13b need one each, and all share one Holm family — so they are computed from stage4_part3_static + stage4_part3_react together in `docs/audits/stage4_part3_verdicts.md` (`python -m harness.prereg_part3 --write`), never from one sweep alone.

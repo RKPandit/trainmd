@@ -531,10 +531,6 @@ _not available: needs react+static; present ['react']_
 | openai | react | off.v2 | 252 | 2/252 (0.008) | 0.488 | 0.492 | 0.456 | 0.460 |
 | openai | react | stats.v2 | 252 | 4/252 (0.016) | 0.698 | 0.710 | 0.671 | 0.681 |
 
-## Stage 4 Part 2 — H11 / H12
-
-Not applicable: Stage B is descriptive; H11/H12 are computed from the static Stage A sweep (see the stage4_part2 report).
-
 ## Stage 4 Part 3 — H13a–H17
 
 The pre-registered Part 3 verdicts span BOTH Part 3 sweeps — H15 pools static and ReAct, H17 compares them, H13a / H13b need one each, and all share one Holm family — so they are computed from stage4_part3_static + stage4_part3_react together in `docs/audits/stage4_part3_verdicts.md` (`python -m harness.prereg_part3 --write`), never from one sweep alone.
