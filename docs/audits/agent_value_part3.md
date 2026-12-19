@@ -59,3 +59,27 @@ Detection by mechanism (point; cases or trials):
 **Reading this table.** B1 is the fair floor for the stats arm: it uses exactly the reference band that arm is shown. B2 flags every configuration difference, so its benign false-alarm rate is the cost of that policy, and it detects every fault whose injection is a config change. The channel-mismatch crash is in (i) only; B1 cannot see a crash (no metric), B0 ∨ B1 can. Agent rows are one trial per scheduled cell, the exploratory and pilot trials excluded; Luna medium is the condition H13–H15 use.
 
 **B1's detection on (iii) holds BY CONSTRUCTION, not by measurement.** The leakage and metric-inflation operators are positive-symptom faults, and their build guard (`build_guard_checks`, `operators/margins.positive_symptom_bar`) refuses to build a case unless its final visible metric is at least mean + 4σ + 1e-3 — strictly above B1's mean + 2σ band edge. So every one of the 72 cases is outside the band, and B1 = 1.000 on (iii) follows from the benchmark's design. For label corruption and LR decay the guard constrains only the HIDDEN metric (below tolerance); their visible values leaving the band (B1 = 1.00 on both) is an empirical result, not a guarantee.
+
+## (iv) all 126 faults + 104 controls — full layout, static stats arm (added 2026-12-19)
+
+The same baselines on all 126 faults (the crash included) beside the STATIC stats-arm rows, in the layout of the workload-1 agent-value reports (`scripts/agent_value_table._main_table`): identification is the stored frozen-scorer verdict for agents and is scored live by the same scorer for the baselines (B1 and B0 ∨ B1 state no fault class, so 0 by construction); repair is verified recovery (agents only). Descriptive only.
+
+| contestant | trials | cases | detection (faulty, by mechanism) | false alarms (all 104 controls) | false alarms: healthy (20) | false alarms: benign (84) | J = detection − false alarms | identification (by mechanism) | evidence F1 (by mechanism) | repair: verified recovery | valid submissions | $ / trial |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B1 band, final epoch (public band) | 230 | 230 | 0.800 [0.687, 0.837]‡ | 0.019 [0.000, 0.048] | 0.050 [0.000, 0.150] | 0.012 [0.000, 0.036] | 0.781 [0.750, 0.800] | 0.000 [0.000, 0.029]† | 0.390 [0.390, 0.390] | not verified | 1.000 | 0.0000 |
+| B0 ∨ B1 (nonzero exit or final metric outside the band) | 230 | 230 | 1.000 [0.971, 1.000]† | 0.019 [0.000, 0.048] | 0.050 [0.000, 0.150] | 0.012 [0.000, 0.036] | 0.981 [0.950, 1.000] | 0.000 [0.000, 0.029]† | 0.390 [0.390, 0.390] | not verified | 1.000 | 0.0000 |
+| B2 config delta | 230 | 230 | 1.000 [0.971, 1.000]† | 0.808 [0.731, 0.875] | 0.000 [0.000, 0.168]† | 1.000 [0.957, 1.000]† | 0.192 [0.121, 0.271] | 0.200 [0.163, 0.313]‡ | 0.677 [0.677, 0.677] | not verified | 1.000 | 0.0000 |
+| Haiku 4.5 · static · stats | 356 | 230 | 0.842 [0.809, 0.873] | 0.038 [0.010, 0.077] | 0.050 [0.000, 0.150] | 0.036 [0.000, 0.083] | 0.803 [0.751, 0.849] | 0.708 [0.659, 0.754] | 0.538 [0.511, 0.564] | 0.739 [0.693, 0.781] | 1.000 | 0.0118 |
+| Sonnet 5 thinking off · static · stats | 356 | 230 | 1.000 [0.971, 1.000]† | 0.000 [0.000, 0.035]† | 0.000 [0.000, 0.168]† | 0.000 [0.000, 0.043]† | 1.000 [0.936, 1.000]‡ | 0.981 [0.961, 0.996] | 0.727 [0.716, 0.737] | 0.931 [0.901, 0.958] | 1.000 | 0.0227 |
+| GPT-5.6 Luna medium · static · stats | 356 | 230 | 0.978 [0.956, 0.995] | 0.019 [0.000, 0.048] | 0.000 [0.000, 0.168]† | 0.024 [0.000, 0.060] | 0.959 [0.921, 0.988] | 0.964 [0.938, 0.986] | 0.643 [0.623, 0.662] | 0.978 [0.956, 0.995] | 0.989 | 0.0019 |
+
+Detection / identification by mechanism (point; trials):
+
+| contestant | data_leakage | label_corruption | lr_decay_unit | metric_inflation | shape_mismatch |
+|---|---|---|---|---|---|
+| B1 band, final epoch (public band) | 1.00 / 0.00 (36) | 1.00 / 0.00 (18) | 1.00 / 0.00 (18) | 1.00 / 0.00 (36) | 0.00 / 0.00 (18) |
+| B0 ∨ B1 (nonzero exit or final metric outside the band) | 1.00 / 0.00 (36) | 1.00 / 0.00 (18) | 1.00 / 0.00 (18) | 1.00 / 0.00 (36) | 1.00 / 0.00 (18) |
+| B2 config delta | 1.00 / 0.00 (36) | 1.00 / 0.00 (18) | 1.00 / 0.00 (18) | 1.00 / 0.00 (36) | 1.00 / 1.00 (18) |
+| Haiku 4.5 · static · stats | 0.42 / 0.19 (72) | 0.94 / 0.83 (36) | 1.00 / 0.92 (36) | 0.85 / 0.60 (72) | 1.00 / 1.00 (36) |
+| Sonnet 5 thinking off · static · stats | 1.00 / 1.00 (72) | 1.00 / 1.00 (36) | 1.00 / 0.94 (36) | 1.00 / 0.96 (72) | 1.00 / 1.00 (36) |
+| GPT-5.6 Luna medium · static · stats | 0.99 / 0.99 (72) | 0.94 / 0.94 (36) | 1.00 / 0.97 (36) | 0.99 / 0.94 (72) | 0.97 / 0.97 (36) |

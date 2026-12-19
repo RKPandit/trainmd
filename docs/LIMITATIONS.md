@@ -133,7 +133,7 @@ not recorded. *Billing (2026-09-23):* OpenAI billed $1.63 against the $1.454 Lun
 consistent with this bound (the console window may also include the Sept 19 smoke test); the H8 sweep
 total reconciles at +1.6% (DECISIONS 2026-09-23). From Stage 4 on, reads and writes are captured and
 priced on both providers, and every trial also records its **uncached-equivalent** cost so sweeps
-that use prompt caching remain comparable with Sweeps 1–3.
+that use prompt caching remain comparable with Sweeps 1–3. *(Added 2026-12-19.)* **Billed spend for Stage 4 Parts 1–3 will not be reconciled** (author's decision): `actual_spend_usd` stays null in every Stage 4 manifest (each carries an `actual_spend_note` saying so), so every Stage 4 cost figure — including the Part 3 confirmatory total of $74.31 — is a token-based estimate, never a billed amount. The ratio caveat above applies; absolute dollar figures should be reported as estimates.
 
 **L7 — Confidence is too sparse to act on.** Only 52 of 324 trials supplied a confidence value, almost
 all in the top bin, and confidence does not separate the control false positives from true detections

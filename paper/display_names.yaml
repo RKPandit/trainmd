@@ -1,0 +1,90 @@
+# Display names for every paper exhibit (paper/tables/*.tex, paper/figures/*.pdf).
+#
+# This is the ONLY place a printed label is defined. Rename here, then run `make paper-exhibits`;
+# no code changes are needed. Keys on the left are the internal identifiers found in the records and
+# reports; do not edit those. `make paper-exhibits-check` fails if a rebuilt exhibit differs from
+# the committed one, so commit the regenerated files together with any rename here.
+
+protocols:            # agent protocol
+  static: "Static"
+  react: "Tool"
+
+reference_arms:       # what reference information the agent is given
+  "off": "No reference"
+  stats: "Statistics"
+  rule: "Rule"
+
+models:               # model configurations (model + reasoning setting)
+  haiku: "Claude Haiku 4.5"
+  sonnet_off: "Claude Sonnet 5, thinking off"
+  luna_none: "GPT-5.6 Luna, no reasoning"
+  luna_medium: "GPT-5.6 Luna, medium reasoning"
+  luna_default: "GPT-5.6 Luna, default reasoning"   # tabular first study: no reasoning setting recorded
+  sonnet_xhigh: "Claude Sonnet 5, thinking xhigh"
+
+workloads:
+  tabular_adult: "Tabular"
+  image_fmnist: "Image"
+
+fault_types:          # by fault MECHANISM (key variants of one mechanism are pooled)
+  data_leakage: "Leakage"
+  metric_inflation: "Metric inflation"
+  label_corruption: "Label corruption"
+  lr_warmup: "Learning-rate warmup"
+  lr_decay_unit: "Learning-rate decay unit"
+  shape_mismatch: "Crash"
+
+control_types:        # by control operator
+  control.healthy.v1: "Healthy run"
+  control.healthy_image.v1: "Healthy run"
+  control.benign_bs128.v1: "Batch size 256 to 128"
+  control.benign_clip1.v1: "Gradient clipping added"
+  control.benign_do01.v1: "Dropout 0 to 0.1"
+  control.benign_ep25.v1: "Epochs 20 to 25"
+  control.benign_lr005.v1: "Learning rate 0.01 to 0.005"
+  control.benign_wd5e4.v1: "Weight decay 1e-4 to 5e-4"
+  control.benign_img_bs256.v1: "Batch size 128 to 256"
+  control.benign_img_ep10.v1: "Epochs 8 to 10"
+  control.benign_img_wd1e3.v1: "Weight decay 5e-4 to 1e-3"
+  control.benign_img_do01.v1: "Dropout 0.1 added"
+  control.benign_img_lr004.v1: "Learning rate 0.05 to 0.04"
+  control.benign_img_clip1.v1: "Gradient clipping added"
+  control.benign_img_sched_noop.v1: "No-op decay schedule added"
+
+baselines:            # non-LLM alarms
+  b1: "Range alarm"
+  b01: "Exit-or-range alarm"
+  b2: "Config diff"
+
+measures:             # column and axis labels
+  detection: "Detection"
+  false_alarm: "False-alarm rate"
+  j: "J"
+  names_fault: "Names the fault"
+  verified_repair: "Verified repair"
+  faulty_flagged: "Faulty trials flagged"
+  healthy_flagged: "Healthy runs flagged"
+  benign_flagged: "Benign edits flagged"
+  all_false_alarms: "All false alarms"
+  gain_j: "Gain in J"
+  gain_fewer_false_alarms: "From fewer false alarms"
+  gain_more_detected: "From more detected faults"
+
+fault_sets:
+  silent: "Leakage + metric inflation"
+  noncrash: "All non-crash faults"
+  all: "All faults"
+control_sets:
+  all: "All controls"
+  benign: "Benign edits only"
+
+fault_variants:       # suffix for the renamed-key variant of a fault (tabular gap-closing screen only)
+  neutral: "renamed keys"
+
+verdicts:
+  CONFIRMING: "Confirming"
+  UNTESTABLE: "Untestable"
+  INCONCLUSIVE: "Inconclusive"
+  "REFUTING (shown small)": "Refuting (shown small)"
+  "REFUTING (opposite direction)": "Refuting (opposite direction)"
+  REFUTING: "Refuting"

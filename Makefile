@@ -1,4 +1,4 @@
-.PHONY: verify-part3-verdicts docker-verify-native docker-verify-export docker-qualify-benign docker-b2plus-report data reference build-case verify-repair run-agent smoke score verify validate validate-all clean test \
+.PHONY: verify-part3-verdicts verify-part3-sensitivity paper-exhibits paper-exhibits-check docker-verify-native docker-verify-export docker-qualify-benign docker-b2plus-report data reference build-case verify-repair run-agent smoke score verify validate validate-all clean test \
 	image image-digest docker-data docker-reference docker-build-case docker-validate-all \
 	docker-gate-known-answer docker-audit-index docker-test docker-sweep docker-shell \
 	docker-build-all-cases docker-case-margins \
@@ -199,6 +199,19 @@ verify-release:
 # byte-match docs/audits/stage4_part3_verdicts.md (the external-reviewer path for the verdicts).
 verify-part3-verdicts:
 	python scripts/rebuild_part3_verdicts.py
+verify-part3-sensitivity:
+	python scripts/part3_sensitivity.py --check
+# Paper exhibits (presentation only): tables, figure data and numbers.json from the releases + committed reports,
+# then the vector PDFs in the figure script's OWN locked environment (paper/render_figures.py.lock; pyproject.toml,
+# uv.lock and the image are untouched). PAPER_DATA = the checkout holding the local Stage 4 results_release/.
+PAPER_DATA ?= .
+paper-exhibits:
+	uv run python -m paper.exhibits.build --data-root $(PAPER_DATA)
+	uv run --locked --script paper/render_figures.py
+# Fails if any rebuilt table, figure data file or numbers.json differs from the committed one (PDF bytes are not
+# compared: they can differ between machines; the plotted values are in the figure data files).
+paper-exhibits-check:
+	uv run python -m paper.exhibits.build --data-root $(PAPER_DATA) --check
 # Blind human-audit sheet + sealed key, LOCAL ONLY (gitignored; never commit): audit/local/$(NAME)/
 audit-sheet:
 	python scripts/build_audit_pack.py --sweep $(NAME)
