@@ -7,7 +7,10 @@ fault subsets, each with all 104 controls (20 healthy + 84 benign):
   (i)   all 126 faults (the channel-mismatch crash included),
   (ii)  the 108 non-crash faults,
   (iii) the 72 leakage + metric-inflation faults (both key variants) — with the ReAct STATS-arm rows of Haiku 4.5,
-        Sonnet 5 thinking off and GPT-5.6 Luna medium beside it.
+        Sonnet 5 thinking off and GPT-5.6 Luna medium beside it;
+  (iv)  all 126 faults again, in the full agent-value layout (identification and verified repair included), with the
+        STATIC stats-arm rows of the same three conditions — the image block of the paper's agent-versus-alarm table.
+        Added 2026-12-19; (i)–(iii) are unchanged.
 
 Every statistic is `scripts/agent_value_table.summarize`, unchanged (the definitions of the existing agent-value
 reports): detection = unweighted mean over mechanisms of the end-to-end detection rate on faulty cases; false
@@ -70,6 +73,28 @@ def _table(rows):
     return L
 
 
+def _section_iv(base, agents) -> list[str]:
+    """(iv): all 126 faults + 104 controls in agent_value_table's full layout — the baselines, then the STATIC stats-arm
+    rows (identification = the stored frozen-scorer verdict; baselines are scored live by the same scorer)."""
+    rows = [(label, avt.summarize(base[key], verified_repair=False)) for label, key in BASELINES]
+    for cond in AGENT_CONDITIONS:
+        recs = [r for r in agents if r["_agent"] == p3.STATIC and r["_anchor"] == p3.STATS and p3._matches(r, cond)]
+        rows.append((f"{p3.CONDITION_NAMES[cond]} · static · stats", avt.summarize(recs)))
+    mechs = sorted({m for _, s in rows for m in s["per_mech"]})
+    L = ["## (iv) all 126 faults + 104 controls — full layout, static stats arm (added 2026-12-19)", "",
+         "The same baselines on all 126 faults (the crash included) beside the STATIC stats-arm rows, in the layout of "
+         "the workload-1 agent-value reports (`scripts/agent_value_table._main_table`): identification is the stored "
+         "frozen-scorer verdict for agents and is scored live by the same scorer for the baselines (B1 and B0 ∨ B1 "
+         "state no fault class, so 0 by construction); repair is verified recovery (agents only). Descriptive only.", ""]
+    L += avt._main_table(rows) + ["", "Detection / identification by mechanism (point; trials):", "",
+                                  "| contestant | " + " | ".join(mechs) + " |", "|" + "---|" * (len(mechs) + 1)]
+    for name, s in rows:
+        L.append(f"| {name} | " + " | ".join(
+            f"{s['per_mech'][m][0]:.2f} / {s['per_mech'][m][1]:.2f} ({s['per_mech'][m][2]})" if m in s["per_mech"]
+            else "—" for m in mechs) + " |")
+    return L + [""]
+
+
 def build(data_root: Path) -> str:
     agents = []
     for n in p3.PART3_SWEEPS:
@@ -125,6 +150,7 @@ def build(data_root: Path) -> str:
           "the band, and B1 = 1.000 on (iii) follows from the benchmark's design. For label corruption and LR decay "
           "the guard constrains only the HIDDEN metric (below tolerance); their visible values leaving the band "
           "(B1 = 1.00 on both) is an empirical result, not a guarantee."]
+    L += [""] + _section_iv(base, agents)[:-1]      # appended: everything above is unchanged byte-for-byte
     return "\n".join(L) + "\n"
 
 

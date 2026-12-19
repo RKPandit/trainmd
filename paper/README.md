@@ -1,0 +1,41 @@
+# Paper exhibits
+
+Every table and figure of the paper is built by script; nothing here is hand-edited.
+
+    make paper-exhibits PAPER_DATA=<checkout with the local Stage 4 results_release/>
+    make paper-exhibits-check PAPER_DATA=<same>      # fails if any rebuilt file differs from the committed one
+
+| exhibit | file | built from |
+|---|---|---|
+| T1 opening example | `tables/t1_opening_example.tex` | `results_release/stage4_part2`; checked against the Part 2 report's H11 table and `agent_value_part2_static.md` |
+| T2 design | `tables/t2_design.tex` | release `cases/*.json`, `*_plan.yaml` and trial records |
+| F1 error components | `figures/f1_error_components.{pdf,json}` | Part 3 releases; checked against `stage4_part3_sensitivity.md` and `stage4_part3_verdicts.md` |
+| F2 grid (descriptive) | `figures/f2_grid.{pdf,json}` | Part 3 releases; checked against the generated Part 3 reports, `stage4_part3_descriptive.md` and the sensitivity report |
+| T3 statistics | `tables/t3_statistics.tex` | Part 3 releases + `stage4_part3_verdicts.md`, `agent_value_part3.md` |
+| T4 agent versus alarm | `tables/t4_agent_vs_alarm.tex` | `agent_value_part1_200.md`, `agent_value_part2_static.md`, `agent_value_part3.md` section (iv) |
+| T5 sensitivity (exploratory) | `tables/t5_sensitivity.tex` | `stage4_part3_sensitivity.md` |
+| T6 Static review versus Tool use | `tables/t6_protocols.tex` | Part 3 releases + `stage4_part3_verdicts.md` |
+| TA pre-specified tests | `tables/ta_prespecified_tests.tex`, `tables/ta_screening.tex` | Part 1 / Part 2 reports, the locked Part 3 code re-run on the releases |
+| TA fraction of rule gain | `tables/ta_fraction_of_rule_gain.tex` | Part 1 report (H10: detection, Static review + Tool use pooled), `stage4_part3_verdicts.md` (H16: J, Static review) |
+
+- **Assertions.** Each exhibit checks its numbers against the registered verdicts (the locked `harness/prereg_part3.py`
+  is re-run and must reproduce every row of `docs/audits/stage4_part3_verdicts.md`) or a committed report, and the
+  build stops without writing anything if one differs.
+- **numbers.json** lists every number printed in an exhibit: its value, the printed form, its source file and how it
+  was computed. Check the paper text against it.
+- **Names.** Every printed label comes from `display_names.yaml`. Rename there and rebuild.
+- **Figures.** `render_figures.py` draws the PDFs from the committed `figures/*.json` in its own environment, locked
+  by `render_figures.py.lock` (`uv run --locked --script paper/render_figures.py`); the harness dependencies, `uv.lock`
+  and the Docker image are not involved. The check compares the data files, not the PDF bytes, which can differ
+  between machines. The PDFs are 6.5 inches wide with 8-point text and carry no timestamp.
+- **Inputs not in the releases.** T4's image baseline rows need the hidden answer keys to score identification; they
+  are computed once from the local `cases/` by `scripts/agent_value_part3.py` and committed in
+  `docs/audits/agent_value_part3.md`, which the exhibits read. T4's tabular block and TA's tabular tests are copied
+  from committed reports that were themselves generated from `cases/` or `results/`.
+
+## Number formats
+
+Detection, "names the fault" and "verified repair" print as percentages with one decimal; false alarms as counts
+k/n; J and gains as three-decimal values. A count in T3 or T4 that comes from a committed report is recovered from
+its printed three-decimal rate and the number of control trials, and the build stops unless exactly one count
+prints as that rate. T1's J values are not printed but are kept in `numbers.json` for the text.

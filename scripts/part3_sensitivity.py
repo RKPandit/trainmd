@@ -17,10 +17,14 @@ so the remaining strata are untouched).
 Reads ONLY the two local releases (results_release/stage4_part3_{static,react}/), read-only.
 
     python scripts/part3_sensitivity.py [--release-root DIR] [--write]
+    python scripts/part3_sensitivity.py [--release-root DIR] --check     # or: make verify-part3-sensitivity
+      (rebuild from the releases and byte-match the committed report; exit 1 with a diff on mismatch, 2 if a
+       release is missing)
 """
 from __future__ import annotations
 
 import argparse
+import difflib
 import sys
 from pathlib import Path
 
@@ -121,12 +125,30 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="EXPLORATORY Part 3 sensitivity (Luna medium − none)")
     ap.add_argument("--release-root", type=Path, default=ROOT, help="directory holding results_release/ (read-only)")
     ap.add_argument("--write", action="store_true", help=f"write {OUT.relative_to(ROOT)} (otherwise print)")
+    ap.add_argument("--check", action="store_true",
+                    help=f"byte-match the rebuilt report against the committed {OUT.relative_to(ROOT)}")
     a = ap.parse_args()
+    missing = [n for n in p3.PART3_SWEEPS if not (p3.release_dir(a.release_root, n) / "trials").is_dir()]
+    if missing:
+        print(f"part3_sensitivity: FAIL — no release for {missing} under {p3.release_dir(a.release_root, '')}",
+              file=sys.stderr)
+        return 2
     md, problems = build(a.release_root)
     if problems:
         print("part3_sensitivity: REFUSING — the registered cells do not reproduce:\n  " + "\n  ".join(problems),
               file=sys.stderr)
         return 1
+    if a.check:
+        want = OUT.read_text()
+        if md != want:
+            diff = difflib.unified_diff(want.splitlines(), md.splitlines(), str(OUT.relative_to(ROOT)),
+                                        "rebuilt-from-releases", lineterm="", n=1)
+            print("\n".join(list(diff)[:80]), file=sys.stderr)
+            print(f"part3_sensitivity: FAIL — the releases do NOT reproduce {OUT.relative_to(ROOT)} byte-for-byte.",
+                  file=sys.stderr)
+            return 1
+        print(f"part3_sensitivity: OK — {OUT.relative_to(ROOT)} reproduces from the releases alone.")
+        return 0
     if a.write:
         OUT.write_text(md)
         print(f"wrote {OUT}")

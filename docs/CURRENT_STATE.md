@@ -5,9 +5,10 @@
 > **Rule.** If this page and any other document disagree, this page is wrong OR the other document
 > is stale — **fix whichever is stale in the same commit.** Machine-checkable facts in §a are
 > verified against the repo by `scripts/check_current_state.py` in CI; that guard fails loudly on
-> drift. Last updated: 2026-09-23 (STAGE4 4.0.2/4.0.3: correction #6 zero-event intervals; H8
-> reframed — identification survives the tested key rename in 3 of 5 answering cells, not a mechanism
-> claim; H7 model-specific; next gate = Stage-4.0 validation).
+> drift. Last updated: 2026-12-19 (Stage 4 Parts 1–3 complete; CI green again including the nightly;
+> every generated report, the Part 3 verdicts and the sensitivity report rebuild byte-for-byte from the
+> releases; paper exhibits built by script; Stage 4 billed spend will not be reconciled; next gate = the
+> write-up).
 
 ---
 
@@ -41,7 +42,12 @@ latest_sweep: stage2gate
 corrections_count: 9
 ```
 
-- **Workloads:** 1 — `tabular_adult` (Adult / MLP). (Second workload deferred to the full study.)
+- **Workloads:** 2 — `tabular_adult` (Adult / MLP; 200 cases) and `image_fmnist` (Fashion-MNIST CNN; 230 cases,
+  Stage 4 Part 3). The yaml block above describes workload 1's registry (the default workload group); the image
+  group's operators and scorer digests sit under the frozen scorer's `workload_groups`.
+- **Adult data provenance:** prepared offline from a vendored, checksum-pinned OpenML cache
+  (`workloads/tabular_adult/openml_cache/`, CC BY 4.0, attribution in its NOTICE); CI never downloads it
+  (DECISIONS 2026-12-17).
 - **Agents:** 2 — ReAct (tool-using) and static full-context; prompt version gets an anchor-arm
   suffix. **Prompt v2** (`react-2` / `static-2`, STAGE4 4.0.6) is what new runs use; every frozen
   sweep (Sweep 1, Stage 2 gate, H8) ran prompt v1 (`react-1` / `static-1`).
@@ -99,6 +105,9 @@ corrections_count: 9
   **landed 2026-09-16**; §5.2 (reference → native EPYC `[200–229]`; controls → `[50–69]`) **adopted 2026-09-17** — circularity cured (§d).
 - **Latest committed sweep:** `stage2gate` (252 cells; agent phase on host/API, verify phase canonical
   in-container). Agent-phase cost **~$11.71 estimated** (actual pending). Prior: `sweep1` (~$12.76 est).
+  The Stage 4 sweeps (Parts 1–3) are released locally (gitignored), not committed. **Stage 4 costs are
+  token-based estimates only: billed spend for Parts 1–3 will not be reconciled** (author's decision
+  2026-12-19; each Stage 4 manifest's `actual_spend_note`; LIMITATIONS L6).
 
 ## b. Claims and their status
 
@@ -118,16 +127,19 @@ mentioned,"** never "not used"; every rate states its cluster count.
 | **Control false-positive rate.** | **First FPR measured on 20 unique controls (Sweep 3), still imprecise** × 2 providers — numbers **0.025 [0.000,0.075]**, off **0.025**, rule **0.100 [0.000,0.225]**. *Precision:* at case level the FP counts are 1/20 (numbers, off) and 3/20 (rule) — exact Clopper–Pearson **[0.001, 0.249]** and **[0.032, 0.379]** (half-widths ≈ ±0.12 / ±0.17; the table's bootstrap intervals understate this at 1–2 events, L30); the numbers − rule contrast (−0.075 [−0.200, 0.000]) touches zero, so no arm difference is established. *(Corrected 2026-09-23: "first adequately-powered" withdrawn — 20 meets the L20 count threshold but this precision does not support "adequate"; and the claim that "the single out-of-band control drives the anchored FPs" contradicted the table — in the rule arm **3 of 4 FP trials are on IN-BAND controls**; across both anchored arms the out-of-band control accounts for 2 of 5 FPs.)* Zero-event strata carry the exact two-sided Clopper–Pearson interval over unique cases (correction #6). Supersedes the under-powered Sweep-1 (2 clusters) / Stage-2 (3 clusters, L20) rates. **Stage 4 Part 1 (92 controls × 2 providers; F21, DESCRIPTIVE ONLY):** rule **18/184** (0.098; 17 of 92 cases), stats **0/184** [0, 0.039], off 4/184 — the false alarms sit in the rule arm (12 of 18 on in-band controls). |
 | **Tool use (ReAct) helps.** | **Supported but confounded** (FINDINGS S4): ReAct − static evidence F1 +0.135 [0.075,0.204] overall, but arms also differ in calls/deliberation/tokens/prompt; needs a token-matched baseline. |
 | **Anchoring changes false alarms on legitimate configuration changes** (Stage 4 Part 1 benign contrast, two-sided). | **Not established — inconclusive** (FINDINGS F19): all four paired contrasts fail Holm; Haiku rule − off +0.097, Newcombe [0.005, 0.196], exact McNemar p = 0.065 (the pre-registered test decides). 72 benign cases per provider. |
+| **Image workload, pre-registered (Part 3; H13a–H17, one Holm family, m = 9).** | **All 9 tests CONFIRMING** (`docs/audits/stage4_part3_verdicts.md`; FINDINGS F25) — each supported within one model-workload setting. Reasoning raises J for GPT-5.6 Luna: static +0.429 [0.328, 0.532], mostly via fewer false alarms (+0.308); ReAct +0.208 [0.101, 0.315], via more detections on the 72 leakage + metric-inflation faults (the two fault types that passed the headroom rule). Bare statistics raise ReAct J on the silent faults for all three tested conditions (+0.42 to +0.67) and close most of the off→rule J gap (Haiku f 0.824, Luna medium 0.992) in the static protocol; Luna medium on metric inflation only. Sonnet 5 thinking off: static − ReAct J_silent +0.194 [0.083, 0.306]. **Exploratory** (`stage4_part3_sensitivity.md`, post hoc): the Luna gain stays positive across fault sets (72 / 108) and control sets (all / benign only), every interval above zero. |
+| **Agents versus simple alarms (descriptive).** | On the 72 image leakage + metric-inflation faults (104 controls) the final-epoch range alarm reaches J 0.981, against ReAct statistics-arm agents at 0.779 (Haiku 4.5), 0.827 (Luna medium) and 0.990 (Sonnet 5 thinking off); its detection there holds **by construction** (the build guard requires the visible metric ≥ mean + 4σ + 1e-3). The config-diff alarm detects every fault but flags every benign edit (J 0.192) and on images names only the crash (identification 0.200). `docs/audits/agent_value_part3.md`; workload 1: `agent_value_part1_200.md`, `agent_value_part2_static.md`. |
 | **H8's Luna ReAct was handicapped by the reasoning-drop defect (L32).** | **Measured** (Stage 4 Part 1 exploratory, F20): pass-back ON − OFF detection +0.153 [0.042, 0.264], evidence F1 +0.156 [0.053, 0.257] on the 36 leakage cases; H8's Luna ReAct numbers stand with this handicap attached. |
 
 ## c. Known limitations (pointers to LIMITATIONS.md)
 
 - **L1** lr_warmup degradation is bimodal, not graded (retired from the σ-ladder).
-- **L2** One model, one workload (Haiku 4.5 / Adult-MLP) — everything is pending replication.
+- **L2** *(Stale snapshot, updated 2026-12-19.)* Two workloads and a handful of model configurations; each
+  pre-registered result is supported within one workload — no cross-workload pooling.
 - **L3** The mean−2σ healthy band has a structural false-alarm floor (~2.3% one-sided under the fitted normal; normality CHECKED at n=30, not assumed — §0.5), and reference/control seeds overlap `{0,1,2}` (control FPR biased LOW). §5.1 (2026-09-16) landed the retain+label+stratify build-guard change; §5.2 still cures the seed circularity. Published control FPRs (Sweep-1 0.222; gate 0/12·6/12·2/12) were measured under the OLD rejecting guard on in-band-only controls — no number changes, interpretation narrows (L3(iii)).
 - **L4** Identification depends on a principled root-token spec (versioned/hashed).
 - **L5** Cloud-native / multi-stage faults are simulated or absent (Phase I).
-- **L6** Cost figures are token-based estimates (console actuals pending).
+- **L6** Cost figures are token-based estimates; Stage 4 billed spend will not be reconciled (2026-12-19).
 - **L7** Confidence output is too sparse to gate on.
 - **L8** Folded-repair recovery depends on a strict extractor.
 - **L9** Symptom direction is perfectly confounded with operator identity (Sweep 1).
@@ -172,7 +184,23 @@ ran (agent phase 978/984 cells, $24.03, 6 unrun — all neutral×Luna×static; v
   lost — L29). Verdict logic corrected mid-analysis to a CI equivalence test (was point-based;
   DECISIONS 2026-09-22, RESEARCH_LOG 35).
 
-**NEXT GATE (updated 2026-10-03): Part 3 DONE; blind audits DONE; releases reproduce — the write-up.**
+**NEXT GATE (updated 2026-12-19): the write-up (TMLR).** Everything below is done; the paper's tables and figures
+are generated by `make paper-exhibits` and checked by `make paper-exhibits-check` (`paper/`; every printed number with
+its source in `paper/numbers.json`).
+- **CI green again (2026-12-17/18).** The nightly had been red since 2026-09-27 (test-only causes: a reference-guard
+  crash on a symlinked temp workload, and the oracle round trip silently dropping the image operators) and then
+  disabled for inactivity; fixed (#104, #105), Adult moved to the vendored cache (#106), workflow re-enabled. First
+  full nightly 2026-12-18 green: fast 1,343 passed, slow 209 passed / 0 failed, build-and-certify green on AMD EPYC
+  7763 (its first attempt landed on an Intel runner and stopped at the AMD gate, by design).
+- **Release-only checks:** all eight generated reports (`scripts/rebuild_tables.py`), the Part 3 verdicts
+  (`make verify-part3-verdicts`) and the sensitivity report (`make verify-part3-sensitivity`) rebuild byte-for-byte
+  from the releases (verified on main 04dfa1b).
+- **Post hoc, labelled:** the Luna sensitivity analysis (EXPLORATORY) and the image baselines (DESCRIPTIVE).
+- **The Part 3 per-sweep reports no longer print the Part 2 verdict block** (documentation error, no number moved;
+  DECISIONS 2026-12-17).
+- **Anonymized review archive:** proposed (contents, exclusions, rebuild path), not built.
+
+*(The 2026-10-03 gate text follows for the record.)*
 - **Part 3** (image workload, 230 cases, locked pre-registration): all 9 confirmatory tests CONFIRMING (Holm m = 9;
   FINDINGS F25; HYPOTHESES "Stage 4 Part 3 — RESULTS"; `docs/audits/stage4_part3_verdicts.md`).
   - Static 4,272 + ReAct 1,840 cells, $74.31 of the $120 cap.
@@ -186,7 +214,7 @@ ran (agent phase 978/984 cells, $24.03, 6 unrun — all neutral×Luna×static; v
   form and band; descriptive only, from the releases).
 - **Part 2** is done (H11 / H12 UNTESTABLE, F24). Workload 1's design stays 200 cases; the image cases are restored
   beside them (`make restore-image-cases`).
-- Billed spend (Parts 1–3) still to enter.
+- Billed spend (Parts 1–3): *(superseded 2026-12-19)* will not be reconciled — costs stay estimates (L6).
 ---
 
 **Stage 3 v2 (`STAGE3_PLAN.md`) — Part 0: Hygiene before science (BLOCKING).** Nothing else starts
@@ -220,6 +248,12 @@ amd64 (CI) before use; the canonical item-5 band table was computed from the nat
 Stage-2 tables byte-identically from records; v2.1 tests green; **native EPYC `[200–229]` reference adopted and validated end-to-end on main by `reference-change-guard`; Gate 0 CLOSED (2026-09-18) on the full-mode `verify_repair` gate**; §5.1/§5.2
 seed-disjointness landed.
 
+**CI lanes (current, 2026-12-19):** push / PR run the FAST lane only (fast tests + the static guards); the
+nightly schedule runs the fast and SLOW (training) lanes, the two-runner reference repro and `build-and-certify`
+with the exhaustive gate (native AMD EPYC required — re-run if the job lands on an Intel runner);
+`workflow_dispatch` runs `build-and-certify` on a subset and the image tasks (`image-step4`, including the
+image oracle round trip). *(The 2026-09-18/19 text below is superseded where it differs.)*
+
 **CI lanes (2026-09-18/19):** split by cost. **FAST** (every push, ~2–3 min): fast tests
 (`-m "not slow_integration"`) + the cheap static guards (frozen-report byte-match,
 reference-change detect) — no case build, no training. **FULL** (pull_request to `main` +
@@ -252,9 +286,13 @@ by this page, not edited):
   exclusion; STAGE3_PLAN §0.3). `rebuild_tables.py` reproduces each generated report from it alone
   (no `cases/`, `results/`, or registry) — the external-verification path. Released and CI-verified:
   `sweep1`, `stage2gate`, `h8_xprovider` (h8 added 2026-09-23, STAGE4 4.0.4; export wall scoped by
-  provenance). Released cases are burned as an evaluation set (LIMITATIONS L31). **What a release
+  provenance). The Stage 4 releases (`stage4_part1`, `stage4_part2`, `stage4_part2_react`, `stage4_part3_static`,
+  `stage4_part3_react`) are LOCAL (gitignored) and reproduce their reports byte-for-byte; the Part 3 verdicts have
+  their own release-only rebuild (`scripts/rebuild_part3_verdicts.py`). Released cases are burned as an evaluation set (LIMITATIONS L31). **What a release
   contains** is its generated `FIELD_INVENTORY.json` (every key path + file counts), kept current and
   cross-checked against doc claims in CI (`scripts/check_release_claims.py`).
+- `paper/` — the paper's exhibits (booktabs tables, vector figures with their data files, `numbers.json`), all
+  generated by `make paper-exhibits`; labels only in `paper/display_names.yaml`.
 - `docs/audits/sweep_<name>_internal.md` — INTERNAL-ONLY companion (hidden-band control-FPR
   stratification), generated from local cases; by design NOT reproducible from the release.
 
