@@ -51,10 +51,11 @@ def f1() -> None:
                label=lab["false_alarm"] if y == ys[0] else None)
         a.text(r["detection"] + 0.02, y + h / 2, f"{r['detection_k']}/{r['detection_n']}", va="center", fontsize=8)
         a.text(r["false_alarm"] + 0.02, y - h / 2, f"{r['false_alarm_k']}/{r['false_alarm_n']}", va="center", fontsize=8)
-    a.set_yticks(ys, [f"{r['protocol']}\n{r['configuration']}" for r in rows])
+    a.set_yticks(ys, [r["label"] for r in rows])
     a.set_xlim(0, 1.0)
-    a.set_xlabel("Rate")
-    fig.legend(*a.get_legend_handles_labels(), loc="outside upper left", ncol=2, frameon=False, handlelength=1.4)
+    a.set_xlabel(lab["x_a"])
+    a.legend(loc="center right", frameon=False, handlelength=1.4)
+    a.set_title(lab["title_a"], loc="left", fontsize=8)
     _panel_label(a, "A")
     rows = d["panel_b"]
     ys = list(range(len(rows)))[::-1]
@@ -67,7 +68,8 @@ def f1() -> None:
     b.set_yticks(ys, [f"{r['protocol']}, {r['faults']} faults:\n{r['measure']}" for r in rows])
     b.set_xlim(-0.05, 0.8)
     b.set_xticks([0.0, 0.2, 0.4, 0.6])
-    b.set_xlabel("Gain, 95% CI")
+    b.set_xlabel(lab["x_b"])
+    b.set_title(lab["title_b"], loc="left", fontsize=8)
     _panel_label(b, "B")
     fig.savefig(FIG / "f1_error_components.pdf", metadata=NO_DATE)     # page = figsize: fonts stay 8 pt at 6.5 in
     plt.close(fig)
@@ -95,7 +97,7 @@ def f2() -> None:
     lo = min(min(r["no_reference"]["lo"], r["statistics"]["lo"]) for r in rows)
     ax.set_xlim(min(0.0, lo - 0.05), 1.04)          # room for points and intervals at J = 1
     ax.axvline(0, color=GREY, linewidth=0.6, zorder=0)
-    ax.set_xlabel(f"{lab['x']} (descriptive; 95% case-bootstrap intervals)")
+    ax.set_xlabel(lab["x_axis"])
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False)
     fig.savefig(FIG / "f2_grid.pdf", metadata=NO_DATE)
     plt.close(fig)

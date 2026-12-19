@@ -384,7 +384,7 @@
   ]
  },
  "T1.luna_medium.J": {
-  "how": "J = DET - FA; DET = unweighted mean over the 4 non-crash fault types of the detection rate; FA = share of the 92 control trials flagged (harness/prereg_part3.Side)",
+  "how": "NOT PRINTED in T1 (kept for the text): J = DET - FA; DET = unweighted mean over the 4 non-crash fault types of the detection rate; FA = share of the 92 control trials flagged (harness/prereg_part3.Side)",
   "printed": "0.878",
   "source": "results_release/stage4_part2 (trials); checked against docs/audits/sweep_stage4_part2_generated.md (H11 table) and docs/audits/agent_value_part2_static.md",
   "value": 0.878472
@@ -396,25 +396,25 @@
   "value": 0
  },
  "T1.luna_medium.benign_flagged": {
-  "how": "count of benign-edit control trials with detected = true",
+  "how": "count of legitimate-edit control trials with detected = true",
   "printed": "0/72",
   "source": "results_release/stage4_part2 (trials)",
   "value": 0
  },
  "T1.luna_medium.faulty_flagged": {
-  "how": "count over trials, static protocol, no-reference arm, faulty non-crash trials (2 per case); flagged = detected",
+  "how": "count over trials, static protocol, no-statistics arm, faulty non-crash trials (2 per case); flagged = detected",
   "printed": "162/180",
   "source": "results_release/stage4_part2 (trials)",
   "value": 162
  },
  "T1.luna_medium.healthy_flagged": {
-  "how": "count of healthy control trials with detected = true",
+  "how": "count of untouched healthy control trials with detected = true",
   "printed": "0/20",
   "source": "results_release/stage4_part2 (trials)",
   "value": 0
  },
  "T1.luna_none.J": {
-  "how": "J = DET - FA; DET = unweighted mean over the 4 non-crash fault types of the detection rate; FA = share of the 92 control trials flagged (harness/prereg_part3.Side)",
+  "how": "NOT PRINTED in T1 (kept for the text): J = DET - FA; DET = unweighted mean over the 4 non-crash fault types of the detection rate; FA = share of the 92 control trials flagged (harness/prereg_part3.Side)",
   "printed": "0.080",
   "source": "results_release/stage4_part2 (trials); checked against docs/audits/sweep_stage4_part2_generated.md (H11 table) and docs/audits/agent_value_part2_static.md",
   "value": 0.080012
@@ -426,31 +426,31 @@
   "value": 84
  },
  "T1.luna_none.benign_flagged": {
-  "how": "count of benign-edit control trials with detected = true",
+  "how": "count of legitimate-edit control trials with detected = true",
   "printed": "66/72",
   "source": "results_release/stage4_part2 (trials)",
   "value": 66
  },
  "T1.luna_none.faulty_flagged": {
-  "how": "count over trials, static protocol, no-reference arm, faulty non-crash trials (2 per case); flagged = detected",
+  "how": "count over trials, static protocol, no-statistics arm, faulty non-crash trials (2 per case); flagged = detected",
   "printed": "179/180",
   "source": "results_release/stage4_part2 (trials)",
   "value": 179
  },
  "T1.luna_none.healthy_flagged": {
-  "how": "count of healthy control trials with detected = true",
+  "how": "count of untouched healthy control trials with detected = true",
   "printed": "18/20",
   "source": "results_release/stage4_part2 (trials)",
   "value": 18
  },
  "T2.image_fmnist.benign": {
-  "how": "count of benign-edit control cases",
+  "how": "count of legitimate-edit control cases",
   "printed": "84",
   "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
   "value": 84
  },
  "T2.image_fmnist.benign_types": {
-  "how": "count of distinct benign-edit control types",
+  "how": "count of distinct legitimate-edit control types",
   "printed": "7",
   "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
   "value": 7
@@ -504,7 +504,7 @@
   "value": 126
  },
  "T2.image_fmnist.healthy": {
-  "how": "count of healthy control cases",
+  "how": "count of untouched healthy control cases",
   "printed": "20",
   "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
   "value": 20
@@ -548,13 +548,13 @@
   "value": 6112
  },
  "T2.tabular_adult.benign": {
-  "how": "count of benign-edit control cases",
+  "how": "count of legitimate-edit control cases",
   "printed": "72",
   "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
   "value": 72
  },
  "T2.tabular_adult.benign_types": {
-  "how": "count of distinct benign-edit control types",
+  "how": "count of distinct legitimate-edit control types",
   "printed": "6",
   "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
   "value": 6
@@ -608,7 +608,7 @@
   "value": 108
  },
  "T2.tabular_adult.healthy": {
-  "how": "count of healthy control cases",
+  "how": "count of untouched healthy control cases",
   "printed": "20",
   "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
   "value": 20
@@ -644,65 +644,32 @@
   "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
   "value": 9120
  },
- "T3.fraction.image.haiku": {
-  "how": "registered H16: f_J = (J_stats - J_off)/(J_rule - J_off), haiku, static",
-  "printed": "0.824",
-  "source": "docs/audits/stage4_part3_verdicts.md",
-  "value": 0.824435
- },
- "T3.fraction.image.haiku_ci": {
-  "how": "registered H16 95% interval",
-  "printed": "[0.723, 0.929]",
-  "source": "docs/audits/stage4_part3_verdicts.md",
-  "value": [
-   0.7234042553191488,
-   0.9286713286713287
-  ]
- },
- "T3.fraction.image.luna_medium": {
-  "how": "registered H16: f_J = (J_stats - J_off)/(J_rule - J_off), luna_medium, static",
-  "printed": "0.992",
-  "source": "docs/audits/stage4_part3_verdicts.md",
-  "value": 0.992248
- },
- "T3.fraction.image.luna_medium_ci": {
-  "how": "registered H16 95% interval",
-  "printed": "[0.929, 1.049]",
-  "source": "docs/audits/stage4_part3_verdicts.md",
-  "value": [
-   0.9291598023064249,
-   1.048736462093863
-  ]
- },
- "T3.fraction.tabular.haiku": {
-  "how": "registered H10: f = (stats - off)/(rule - off) on detection, Haiku",
-  "printed": "0.909",
-  "source": "docs/audits/sweep_stage4_part1_generated.md (H10)",
-  "value": 0.909
- },
- "T3.fraction.tabular.haiku_ci": {
-  "how": "registered H10 95% interval",
-  "printed": "[0.869, 0.947]",
-  "source": "docs/audits/sweep_stage4_part1_generated.md (H10)",
-  "value": [
-   0.869,
-   0.947
-  ]
- },
  "T3.haiku.J_off": {
-  "how": "Tool protocol, 72 leakage + metric-inflation faults, 104 controls; J = DET - FA (harness/prereg_part3.Side), no reference",
+  "how": "J = DET - FA, no statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
   "printed": "0.108",
   "source": "results_release/stage4_part3_react (trials); = J(stats) - registered gain",
   "value": 0.107906
  },
  "T3.haiku.J_stats": {
-  "how": "Tool protocol, 72 leakage + metric-inflation faults, 104 controls; J = DET - FA (harness/prereg_part3.Side), statistics",
+  "how": "J = DET - FA, statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
   "printed": "0.779",
   "source": "results_release/stage4_part3_react (trials); checked against docs/audits/agent_value_part3.md",
   "value": 0.778846
  },
+ "T3.haiku.detection_off": {
+  "how": "detection (mean over the two fault types), no statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
+  "printed": "19.4%",
+  "source": "results_release/stage4_part3_react (trials); = detection(statistics) - registered detection component",
+  "value": 0.194444
+ },
+ "T3.haiku.detection_stats": {
+  "how": "detection (mean over the two fault types), statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
+  "printed": "87.5%",
+  "source": "results_release/stage4_part3_react (trials); checked against docs/audits/agent_value_part3.md",
+  "value": 0.875
+ },
  "T3.haiku.false_alarms_off": {
-  "how": "flagged control trials, no reference",
+  "how": "flagged control trials, no statistics",
   "printed": "9/104",
   "source": "results_release/stage4_part3_react (trials); checked against docs/audits/stage4_part3_descriptive.md",
   "value": 9
@@ -729,19 +696,31 @@
   ]
  },
  "T3.luna_medium.J_off": {
-  "how": "Tool protocol, 72 leakage + metric-inflation faults, 104 controls; J = DET - FA (harness/prereg_part3.Side), no reference",
+  "how": "J = DET - FA, no statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
   "printed": "0.207",
   "source": "results_release/stage4_part3_react (trials); = J(stats) - registered gain",
   "value": 0.207265
  },
  "T3.luna_medium.J_stats": {
-  "how": "Tool protocol, 72 leakage + metric-inflation faults, 104 controls; J = DET - FA (harness/prereg_part3.Side), statistics",
+  "how": "J = DET - FA, statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
   "printed": "0.827",
   "source": "results_release/stage4_part3_react (trials); checked against docs/audits/agent_value_part3.md",
   "value": 0.826923
  },
+ "T3.luna_medium.detection_off": {
+  "how": "detection (mean over the two fault types), no statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
+  "printed": "23.6%",
+  "source": "results_release/stage4_part3_react (trials); = detection(statistics) - registered detection component",
+  "value": 0.236111
+ },
+ "T3.luna_medium.detection_stats": {
+  "how": "detection (mean over the two fault types), statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
+  "printed": "87.5%",
+  "source": "results_release/stage4_part3_react (trials); checked against docs/audits/agent_value_part3.md",
+  "value": 0.875
+ },
  "T3.luna_medium.false_alarms_off": {
-  "how": "flagged control trials, no reference",
+  "how": "flagged control trials, no statistics",
   "printed": "3/104",
   "source": "results_release/stage4_part3_react (trials); checked against docs/audits/stage4_part3_descriptive.md",
   "value": 3
@@ -768,31 +747,49 @@
   ]
  },
  "T3.range_alarm.J": {
-  "how": "range alarm on the same 72 faults and 104 controls (committed descriptive report)",
+  "how": "range alarm J on the same 72 faults and 104 controls (committed descriptive report)",
   "printed": "0.981",
   "source": "docs/audits/agent_value_part3.md (iii)",
   "value": 0.981
  },
+ "T3.range_alarm.detection": {
+  "how": "range alarm detection on the same 72 faults (committed descriptive report)",
+  "printed": "100.0%",
+  "source": "docs/audits/agent_value_part3.md (iii)",
+  "value": 1.0
+ },
  "T3.range_alarm.false_alarms": {
-  "how": "range alarm: flagged controls; the committed rate 0.019 x 104 controls (the only count that prints as that rate)",
+  "how": "range alarm: flagged controls; the committed 3-decimal rate x 104 controls (unique count)",
   "printed": "2/104",
   "source": "docs/audits/agent_value_part3.md (iii)",
   "value": 2
  },
  "T3.sonnet_off.J_off": {
-  "how": "Tool protocol, 72 leakage + metric-inflation faults, 104 controls; J = DET - FA (harness/prereg_part3.Side), no reference",
+  "how": "J = DET - FA, no statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
   "printed": "0.569",
   "source": "results_release/stage4_part3_react (trials); = J(stats) - registered gain",
   "value": 0.569444
  },
  "T3.sonnet_off.J_stats": {
-  "how": "Tool protocol, 72 leakage + metric-inflation faults, 104 controls; J = DET - FA (harness/prereg_part3.Side), statistics",
+  "how": "J = DET - FA, statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
   "printed": "0.990",
   "source": "results_release/stage4_part3_react (trials); checked against docs/audits/agent_value_part3.md",
   "value": 0.990385
  },
+ "T3.sonnet_off.detection_off": {
+  "how": "detection (mean over the two fault types), no statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
+  "printed": "56.9%",
+  "source": "results_release/stage4_part3_react (trials); = detection(statistics) - registered detection component",
+  "value": 0.569444
+ },
+ "T3.sonnet_off.detection_stats": {
+  "how": "detection (mean over the two fault types), statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
+  "printed": "100.0%",
+  "source": "results_release/stage4_part3_react (trials); checked against docs/audits/agent_value_part3.md",
+  "value": 1.0
+ },
  "T3.sonnet_off.false_alarms_off": {
-  "how": "flagged control trials, no reference",
+  "how": "flagged control trials, no statistics",
   "printed": "0/104",
   "source": "results_release/stage4_part3_react (trials); checked against docs/audits/stage4_part3_descriptive.md",
   "value": 0
@@ -819,27 +816,27 @@
   ]
  },
  "T4.image_fmnist.b01.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "1.000",
-  "source": "docs/audits/agent_value_part3.md row 'B0 ∨ B1 (nonzero exit or final metric outside the band)'",
+  "how": "from the committed report, row 'B0 ∨ B1 (nonzero exit or final metric outside the band)', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "100.0%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 1.0
  },
  "T4.image_fmnist.b01.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 104 controls)'",
-  "printed": "0.019",
-  "source": "docs/audits/agent_value_part3.md row 'B0 ∨ B1 (nonzero exit or final metric outside the band)'",
-  "value": 0.019
+  "how": "from the committed report, row 'B0 ∨ B1 (nonzero exit or final metric outside the band)', column 'false alarms (all 104 controls)'; the 3-decimal rate x 104 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "2/104",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 2
  },
  "T4.image_fmnist.b01.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'B0 ∨ B1 (nonzero exit or final metric outside the band)', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "0.981 [0.950, 1.000]",
-  "source": "docs/audits/agent_value_part3.md row 'B0 ∨ B1 (nonzero exit or final metric outside the band)'",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.981
  },
  "T4.image_fmnist.b01.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.000",
-  "source": "docs/audits/agent_value_part3.md row 'B0 ∨ B1 (nonzero exit or final metric outside the band)'",
+  "how": "from the committed report, row 'B0 ∨ B1 (nonzero exit or final metric outside the band)', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "0.0%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.0
  },
  "T4.image_fmnist.b01.verified_repair": {
@@ -849,27 +846,27 @@
   "value": null
  },
  "T4.image_fmnist.b1.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "0.800",
-  "source": "docs/audits/agent_value_part3.md row 'B1 band, final epoch (public band)'",
+  "how": "from the committed report, row 'B1 band, final epoch (public band)', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "80.0%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.8
  },
  "T4.image_fmnist.b1.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 104 controls)'",
-  "printed": "0.019",
-  "source": "docs/audits/agent_value_part3.md row 'B1 band, final epoch (public band)'",
-  "value": 0.019
+  "how": "from the committed report, row 'B1 band, final epoch (public band)', column 'false alarms (all 104 controls)'; the 3-decimal rate x 104 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "2/104",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 2
  },
  "T4.image_fmnist.b1.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'B1 band, final epoch (public band)', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "0.781 [0.750, 0.800]",
-  "source": "docs/audits/agent_value_part3.md row 'B1 band, final epoch (public band)'",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.781
  },
  "T4.image_fmnist.b1.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.000",
-  "source": "docs/audits/agent_value_part3.md row 'B1 band, final epoch (public band)'",
+  "how": "from the committed report, row 'B1 band, final epoch (public band)', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "0.0%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.0
  },
  "T4.image_fmnist.b1.verified_repair": {
@@ -879,27 +876,27 @@
   "value": null
  },
  "T4.image_fmnist.b2.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "1.000",
-  "source": "docs/audits/agent_value_part3.md row 'B2 config delta'",
+  "how": "from the committed report, row 'B2 config delta', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "100.0%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 1.0
  },
  "T4.image_fmnist.b2.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 104 controls)'",
-  "printed": "0.808",
-  "source": "docs/audits/agent_value_part3.md row 'B2 config delta'",
-  "value": 0.808
+  "how": "from the committed report, row 'B2 config delta', column 'false alarms (all 104 controls)'; the 3-decimal rate x 104 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "84/104",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 84
  },
  "T4.image_fmnist.b2.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'B2 config delta', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "0.192 [0.121, 0.271]",
-  "source": "docs/audits/agent_value_part3.md row 'B2 config delta'",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.192
  },
  "T4.image_fmnist.b2.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.200",
-  "source": "docs/audits/agent_value_part3.md row 'B2 config delta'",
+  "how": "from the committed report, row 'B2 config delta', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "20.0%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.2
  },
  "T4.image_fmnist.b2.verified_repair": {
@@ -909,117 +906,117 @@
   "value": null
  },
  "T4.image_fmnist.haiku.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "0.842",
-  "source": "docs/audits/agent_value_part3.md row 'Haiku 4.5 · static · stats'",
+  "how": "from the committed report, row 'Haiku 4.5 · static · stats', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "84.2%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.842
  },
  "T4.image_fmnist.haiku.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 104 controls)'",
-  "printed": "0.038",
-  "source": "docs/audits/agent_value_part3.md row 'Haiku 4.5 · static · stats'",
-  "value": 0.038
+  "how": "from the committed report, row 'Haiku 4.5 · static · stats', column 'false alarms (all 104 controls)'; the 3-decimal rate x 104 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "4/104",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 4
  },
  "T4.image_fmnist.haiku.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'Haiku 4.5 · static · stats', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "0.803 [0.751, 0.849]",
-  "source": "docs/audits/agent_value_part3.md row 'Haiku 4.5 · static · stats'",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.803
  },
  "T4.image_fmnist.haiku.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.708",
-  "source": "docs/audits/agent_value_part3.md row 'Haiku 4.5 · static · stats'",
+  "how": "from the committed report, row 'Haiku 4.5 · static · stats', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "70.8%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.708
  },
  "T4.image_fmnist.haiku.verified_repair": {
-  "how": "copied from the committed report, column 'repair: verified recovery'",
-  "printed": "0.739",
-  "source": "docs/audits/agent_value_part3.md row 'Haiku 4.5 · static · stats'",
+  "how": "from the committed report, row 'Haiku 4.5 · static · stats', column 'repair: verified recovery'; shown as a percentage",
+  "printed": "73.9%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.739
  },
  "T4.image_fmnist.luna_medium.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "0.978",
-  "source": "docs/audits/agent_value_part3.md row 'GPT-5.6 Luna medium · static · stats'",
+  "how": "from the committed report, row 'GPT-5.6 Luna medium · static · stats', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "97.8%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.978
  },
  "T4.image_fmnist.luna_medium.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 104 controls)'",
-  "printed": "0.019",
-  "source": "docs/audits/agent_value_part3.md row 'GPT-5.6 Luna medium · static · stats'",
-  "value": 0.019
+  "how": "from the committed report, row 'GPT-5.6 Luna medium · static · stats', column 'false alarms (all 104 controls)'; the 3-decimal rate x 104 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "2/104",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 2
  },
  "T4.image_fmnist.luna_medium.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'GPT-5.6 Luna medium · static · stats', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "0.959 [0.921, 0.988]",
-  "source": "docs/audits/agent_value_part3.md row 'GPT-5.6 Luna medium · static · stats'",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.959
  },
  "T4.image_fmnist.luna_medium.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.964",
-  "source": "docs/audits/agent_value_part3.md row 'GPT-5.6 Luna medium · static · stats'",
+  "how": "from the committed report, row 'GPT-5.6 Luna medium · static · stats', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "96.4%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.964
  },
  "T4.image_fmnist.luna_medium.verified_repair": {
-  "how": "copied from the committed report, column 'repair: verified recovery'",
-  "printed": "0.978",
-  "source": "docs/audits/agent_value_part3.md row 'GPT-5.6 Luna medium · static · stats'",
+  "how": "from the committed report, row 'GPT-5.6 Luna medium · static · stats', column 'repair: verified recovery'; shown as a percentage",
+  "printed": "97.8%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.978
  },
  "T4.image_fmnist.sonnet_off.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "1.000",
-  "source": "docs/audits/agent_value_part3.md row 'Sonnet 5 thinking off · static · stats'",
+  "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "100.0%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 1.0
  },
  "T4.image_fmnist.sonnet_off.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 104 controls)'",
-  "printed": "0.000",
-  "source": "docs/audits/agent_value_part3.md row 'Sonnet 5 thinking off · static · stats'",
-  "value": 0.0
+  "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'false alarms (all 104 controls)'; the 3-decimal rate x 104 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "0/104",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 0
  },
  "T4.image_fmnist.sonnet_off.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "1.000 [0.936, 1.000]",
-  "source": "docs/audits/agent_value_part3.md row 'Sonnet 5 thinking off · static · stats'",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 1.0
  },
  "T4.image_fmnist.sonnet_off.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.981",
-  "source": "docs/audits/agent_value_part3.md row 'Sonnet 5 thinking off · static · stats'",
+  "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "98.1%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.981
  },
  "T4.image_fmnist.sonnet_off.verified_repair": {
-  "how": "copied from the committed report, column 'repair: verified recovery'",
-  "printed": "0.931",
-  "source": "docs/audits/agent_value_part3.md row 'Sonnet 5 thinking off · static · stats'",
+  "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'repair: verified recovery'; shown as a percentage",
+  "printed": "93.1%",
+  "source": "docs/audits/agent_value_part3.md",
   "value": 0.931
  },
  "T4.tabular_adult.b01.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "1.000",
-  "source": "docs/audits/agent_value_part1_200.md row 'B0 ∨ B1 (nonzero exit or final metric outside the band)'",
+  "how": "from the committed report, row 'B0 ∨ B1 (nonzero exit or final metric outside the band)', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "100.0%",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 1.0
  },
  "T4.tabular_adult.b01.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 92 controls)'",
-  "printed": "0.054",
-  "source": "docs/audits/agent_value_part1_200.md row 'B0 ∨ B1 (nonzero exit or final metric outside the band)'",
-  "value": 0.054
+  "how": "from the committed report, row 'B0 ∨ B1 (nonzero exit or final metric outside the band)', column 'false alarms (all 92 controls)'; the 3-decimal rate x 92 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "5/92",
+  "source": "docs/audits/agent_value_part1_200.md",
+  "value": 5
  },
  "T4.tabular_adult.b01.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'B0 ∨ B1 (nonzero exit or final metric outside the band)', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "0.946 [0.895, 0.989]",
-  "source": "docs/audits/agent_value_part1_200.md row 'B0 ∨ B1 (nonzero exit or final metric outside the band)'",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.946
  },
  "T4.tabular_adult.b01.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.000",
-  "source": "docs/audits/agent_value_part1_200.md row 'B0 ∨ B1 (nonzero exit or final metric outside the band)'",
+  "how": "from the committed report, row 'B0 ∨ B1 (nonzero exit or final metric outside the band)', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "0.0%",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.0
  },
  "T4.tabular_adult.b01.verified_repair": {
@@ -1029,27 +1026,27 @@
   "value": null
  },
  "T4.tabular_adult.b1.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "0.800",
-  "source": "docs/audits/agent_value_part1_200.md row 'B1 band, final epoch (public band)'",
+  "how": "from the committed report, row 'B1 band, final epoch (public band)', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "80.0%",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.8
  },
  "T4.tabular_adult.b1.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 92 controls)'",
-  "printed": "0.054",
-  "source": "docs/audits/agent_value_part1_200.md row 'B1 band, final epoch (public band)'",
-  "value": 0.054
+  "how": "from the committed report, row 'B1 band, final epoch (public band)', column 'false alarms (all 92 controls)'; the 3-decimal rate x 92 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "5/92",
+  "source": "docs/audits/agent_value_part1_200.md",
+  "value": 5
  },
  "T4.tabular_adult.b1.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'B1 band, final epoch (public band)', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "0.746 [0.695, 0.789]",
-  "source": "docs/audits/agent_value_part1_200.md row 'B1 band, final epoch (public band)'",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.746
  },
  "T4.tabular_adult.b1.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.000",
-  "source": "docs/audits/agent_value_part1_200.md row 'B1 band, final epoch (public band)'",
+  "how": "from the committed report, row 'B1 band, final epoch (public band)', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "0.0%",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.0
  },
  "T4.tabular_adult.b1.verified_repair": {
@@ -1059,27 +1056,27 @@
   "value": null
  },
  "T4.tabular_adult.b2.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "1.000",
-  "source": "docs/audits/agent_value_part1_200.md row 'B2 config delta'",
+  "how": "from the committed report, row 'B2 config delta', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "100.0%",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 1.0
  },
  "T4.tabular_adult.b2.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 92 controls)'",
-  "printed": "0.783",
-  "source": "docs/audits/agent_value_part1_200.md row 'B2 config delta'",
-  "value": 0.783
+  "how": "from the committed report, row 'B2 config delta', column 'false alarms (all 92 controls)'; the 3-decimal rate x 92 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "72/92",
+  "source": "docs/audits/agent_value_part1_200.md",
+  "value": 72
  },
  "T4.tabular_adult.b2.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'B2 config delta', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "0.217 [0.136, 0.305]",
-  "source": "docs/audits/agent_value_part1_200.md row 'B2 config delta'",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.217
  },
  "T4.tabular_adult.b2.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.800",
-  "source": "docs/audits/agent_value_part1_200.md row 'B2 config delta'",
+  "how": "from the committed report, row 'B2 config delta', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "80.0%",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.8
  },
  "T4.tabular_adult.b2.verified_repair": {
@@ -1089,93 +1086,93 @@
   "value": null
  },
  "T4.tabular_adult.haiku.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "0.889",
-  "source": "docs/audits/agent_value_part1_200.md row 'claude-haiku-4-5-20251001 · static · stats.v2'",
+  "how": "from the committed report, row 'claude-haiku-4-5-20251001 · static · stats.v2', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "88.9%",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.889
  },
  "T4.tabular_adult.haiku.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 92 controls)'",
-  "printed": "0.000",
-  "source": "docs/audits/agent_value_part1_200.md row 'claude-haiku-4-5-20251001 · static · stats.v2'",
-  "value": 0.0
+  "how": "from the committed report, row 'claude-haiku-4-5-20251001 · static · stats.v2', column 'false alarms (all 92 controls)'; the 3-decimal rate x 92 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "0/92",
+  "source": "docs/audits/agent_value_part1_200.md",
+  "value": 0
  },
  "T4.tabular_adult.haiku.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'claude-haiku-4-5-20251001 · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "0.889 [0.846, 0.928]",
-  "source": "docs/audits/agent_value_part1_200.md row 'claude-haiku-4-5-20251001 · static · stats.v2'",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.889
  },
  "T4.tabular_adult.haiku.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.786",
-  "source": "docs/audits/agent_value_part1_200.md row 'claude-haiku-4-5-20251001 · static · stats.v2'",
+  "how": "from the committed report, row 'claude-haiku-4-5-20251001 · static · stats.v2', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "78.6%",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.786
  },
  "T4.tabular_adult.haiku.verified_repair": {
-  "how": "copied from the committed report, column 'repair: verified recovery'",
-  "printed": "0.761",
-  "source": "docs/audits/agent_value_part1_200.md row 'claude-haiku-4-5-20251001 · static · stats.v2'",
+  "how": "from the committed report, row 'claude-haiku-4-5-20251001 · static · stats.v2', column 'repair: verified recovery'; shown as a percentage",
+  "printed": "76.1%",
+  "source": "docs/audits/agent_value_part1_200.md",
   "value": 0.761
  },
  "T4.tabular_adult.luna_medium.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "1.000",
-  "source": "docs/audits/agent_value_part2_static.md row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2'",
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "100.0%",
+  "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
  "T4.tabular_adult.luna_medium.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 92 controls)'",
-  "printed": "0.000",
-  "source": "docs/audits/agent_value_part2_static.md row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2'",
-  "value": 0.0
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2', column 'false alarms (all 92 controls)'; the 3-decimal rate x 92 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "0/92",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 0
  },
  "T4.tabular_adult.luna_medium.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "1.000 [0.927, 1.000]",
-  "source": "docs/audits/agent_value_part2_static.md row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2'",
+  "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
  "T4.tabular_adult.luna_medium.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "0.997",
-  "source": "docs/audits/agent_value_part2_static.md row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2'",
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "99.7%",
+  "source": "docs/audits/agent_value_part2_static.md",
   "value": 0.997
  },
  "T4.tabular_adult.luna_medium.verified_repair": {
-  "how": "copied from the committed report, column 'repair: verified recovery'",
-  "printed": "1.000",
-  "source": "docs/audits/agent_value_part2_static.md row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2'",
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2', column 'repair: verified recovery'; shown as a percentage",
+  "printed": "100.0%",
+  "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
  "T4.tabular_adult.sonnet_off.detection": {
-  "how": "copied from the committed report, column 'detection (faulty, by mechanism)'",
-  "printed": "1.000",
-  "source": "docs/audits/agent_value_part2_static.md row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2'",
+  "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "100.0%",
+  "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
  "T4.tabular_adult.sonnet_off.false_alarm": {
-  "how": "copied from the committed report, column 'false alarms (all 92 controls)'",
-  "printed": "0.000",
-  "source": "docs/audits/agent_value_part2_static.md row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2'",
-  "value": 0.0
+  "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'false alarms (all 92 controls)'; the 3-decimal rate x 92 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "0/92",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 0
  },
  "T4.tabular_adult.sonnet_off.j": {
-  "how": "copied from the committed report, column 'J = detection − false alarms' (with its 95% interval)",
+  "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval)",
   "printed": "1.000 [0.927, 1.000]",
-  "source": "docs/audits/agent_value_part2_static.md row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2'",
+  "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
  "T4.tabular_adult.sonnet_off.names_fault": {
-  "how": "copied from the committed report, column 'identification (by mechanism)'",
-  "printed": "1.000",
-  "source": "docs/audits/agent_value_part2_static.md row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2'",
+  "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "100.0%",
+  "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
  "T4.tabular_adult.sonnet_off.verified_repair": {
-  "how": "copied from the committed report, column 'repair: verified recovery'",
-  "printed": "0.939",
-  "source": "docs/audits/agent_value_part2_static.md row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2'",
+  "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'repair: verified recovery'; shown as a percentage",
+  "printed": "93.9%",
+  "source": "docs/audits/agent_value_part2_static.md",
   "value": 0.939
  },
  "T5.react.noncrash.all": {
@@ -1242,52 +1239,52 @@
   ]
  },
  "T6.react.J": {
-  "how": "J = DET - FA, Sonnet 5 thinking off, no-reference arm, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
+  "how": "J = DET - FA, Sonnet 5 thinking disabled, no-statistics arm, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
   "printed": "0.569",
   "source": "results_release/stage4_part3_react (trials)",
   "value": 0.569444
  },
  "T6.react.detection.data_leakage": {
-  "how": "detection rate on data_leakage faulty trials (29/36)",
-  "printed": "0.806",
+  "how": "detection rate on data_leakage faulty trials (29/36), as a percentage",
+  "printed": "80.6%",
   "source": "results_release/stage4_part3_react (trials); checked against docs/audits/sweep_stage4_part3_react_generated.md",
   "value": 0.805556
  },
  "T6.react.detection.metric_inflation": {
-  "how": "detection rate on metric_inflation faulty trials (12/36)",
-  "printed": "0.333",
+  "how": "detection rate on metric_inflation faulty trials (12/36), as a percentage",
+  "printed": "33.3%",
   "source": "results_release/stage4_part3_react (trials); checked against docs/audits/sweep_stage4_part3_react_generated.md",
   "value": 0.333333
  },
- "T6.react.false_alarm": {
-  "how": "share of the 104 control trials flagged (0/104)",
-  "printed": "0.000",
+ "T6.react.false_alarms": {
+  "how": "flagged control trials / control trials",
+  "printed": "0/104",
   "source": "results_release/stage4_part3_react (trials)",
-  "value": 0.0
+  "value": 0
  },
  "T6.static.J": {
-  "how": "J = DET - FA, Sonnet 5 thinking off, no-reference arm, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
+  "how": "J = DET - FA, Sonnet 5 thinking disabled, no-statistics arm, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
   "printed": "0.764",
   "source": "results_release/stage4_part3_static (trials)",
   "value": 0.763889
  },
  "T6.static.detection.data_leakage": {
-  "how": "detection rate on data_leakage faulty trials (41/72)",
-  "printed": "0.569",
+  "how": "detection rate on data_leakage faulty trials (41/72), as a percentage",
+  "printed": "56.9%",
   "source": "results_release/stage4_part3_static (trials); checked against docs/audits/sweep_stage4_part3_static_generated.md",
   "value": 0.569444
  },
  "T6.static.detection.metric_inflation": {
-  "how": "detection rate on metric_inflation faulty trials (69/72)",
-  "printed": "0.958",
+  "how": "detection rate on metric_inflation faulty trials (69/72), as a percentage",
+  "printed": "95.8%",
   "source": "results_release/stage4_part3_static (trials); checked against docs/audits/sweep_stage4_part3_static_generated.md",
   "value": 0.958333
  },
- "T6.static.false_alarm": {
-  "how": "share of the 104 control trials flagged (0/104)",
-  "printed": "0.000",
+ "T6.static.false_alarms": {
+  "how": "flagged control trials / control trials",
+  "printed": "0/104",
   "source": "results_release/stage4_part3_static (trials)",
-  "value": 0.0
+  "value": 0
  },
  "TA.H10.haiku": {
   "how": "registered H10 fraction f with its 95% interval",
@@ -1372,6 +1369,51 @@
   "printed": "0.500 [0.403, 0.597]",
   "source": "docs/audits/sweep_stage4_part1_generated.md (H9)",
   "value": 0.5
+ },
+ "TA.fraction.image.haiku": {
+  "how": "registered H16: f_J = (J_stats - J_off)/(J_rule - J_off), haiku, static",
+  "printed": "0.824",
+  "source": "docs/audits/stage4_part3_verdicts.md",
+  "value": 0.824435
+ },
+ "TA.fraction.image.haiku_ci": {
+  "how": "registered H16 95% interval",
+  "printed": "[0.723, 0.929]",
+  "source": "docs/audits/stage4_part3_verdicts.md",
+  "value": [
+   0.7234042553191488,
+   0.9286713286713287
+  ]
+ },
+ "TA.fraction.image.luna_medium": {
+  "how": "registered H16: f_J = (J_stats - J_off)/(J_rule - J_off), luna_medium, static",
+  "printed": "0.992",
+  "source": "docs/audits/stage4_part3_verdicts.md",
+  "value": 0.992248
+ },
+ "TA.fraction.image.luna_medium_ci": {
+  "how": "registered H16 95% interval",
+  "printed": "[0.929, 1.049]",
+  "source": "docs/audits/stage4_part3_verdicts.md",
+  "value": [
+   0.9291598023064249,
+   1.048736462093863
+  ]
+ },
+ "TA.fraction.tabular.haiku": {
+  "how": "registered H10: f = (stats - off)/(rule - off) on detection, Haiku, pooled over the static and tool-use protocols (locked estimand)",
+  "printed": "0.909",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (H10)",
+  "value": 0.909
+ },
+ "TA.fraction.tabular.haiku_ci": {
+  "how": "registered H10 95% interval",
+  "printed": "[0.869, 0.947]",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (H10)",
+  "value": [
+   0.869,
+   0.947
+  ]
  },
  "TA.screen.H10.haiku.silent.data_leakage.v1": {
   "how": "screen: rule - off detection gap; operator enters f if gap >= 0.30",

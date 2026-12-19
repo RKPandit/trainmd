@@ -77,13 +77,32 @@ def test_identifying_strings_are_read_at_run_time_not_stored():
 
 def test_names_file_covers_the_required_keys():
     n = C.names()
-    assert n["protocols"] == {"static": "Static", "react": "Tool"}
-    assert n["reference_arms"] == {"off": "No reference", "stats": "Statistics", "rule": "Rule"}
-    for k, v in {"luna_none": "GPT-5.6 Luna, no reasoning", "luna_medium": "GPT-5.6 Luna, medium reasoning",
-                 "sonnet_off": "Claude Sonnet 5, thinking off", "haiku": "Claude Haiku 4.5"}.items():
+    assert n["protocols"] == {"static": "Static review", "react": "Tool use"}
+    assert n["reference_arms"] == {"off": "No statistics", "stats": "Statistics", "rule": "Statistics and rule"}
+    for k, v in {"luna_none": "GPT-5.6 Luna, none", "luna_medium": "GPT-5.6 Luna, medium",
+                 "sonnet_off": "Claude Sonnet 5, thinking disabled", "haiku": "Claude Haiku 4.5",
+                 "luna_default": "GPT-5.6 Luna, effort not set"}.items():
         assert n["models"][k] == v
+    assert n["fault_types"]["data_leakage"] == "Data leakage"
+    assert n["baselines"]["b2"] == "Configuration diff"
+    assert {n["control_types"][k] for k in ("control.healthy.v1", "control.healthy_image.v1")} == {"Untouched healthy run"}
     for section in ("fault_types", "control_types", "baselines", "workloads", "verdicts"):
         assert n[section]
+
+
+def test_tex_overrides_set_the_reasoning_setting_in_monospace():
+    assert C.tname("models", "luna_none") == r"GPT-5.6 Luna, \texttt{none}"
+    assert C.tname("short", "luna_medium") == r"\texttt{medium}"
+    assert C.tname("models", "haiku") == "Claude Haiku 4.5"            # no override: the escaped plain name
+
+
+def test_old_control_labels_are_gone_from_the_exhibits():
+    files = sorted(PAPER.glob("tables/*.tex")) + sorted(PAPER.glob("figures/*.json"))
+    if not files:
+        pytest.skip("exhibits not generated yet")
+    for p in files:
+        text = p.read_text()
+        assert not re.search(r"\b(Healthy run|Benign edit|No reference|Config diff)", text), p.name
 
 
 def test_committed_outputs_carry_no_identifying_or_internal_strings():

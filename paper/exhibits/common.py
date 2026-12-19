@@ -42,6 +42,12 @@ def name(section: str, key: str) -> str:
     return table[key]
 
 
+def tname(section: str, key: str) -> str:
+    """A label for a LaTeX table: the `tex` override from the names file if one exists, else the escaped name."""
+    override = (names().get("tex") or {}).get(f"{section}.{key}")
+    return override if override is not None else tex_text(name(section, key))
+
+
 # ---------------------------------------------------------------------------------------------- data
 class Data:
     """Read-only access to the local releases (records attached by harness.sweep_stats, exploratory excluded)."""
@@ -97,6 +103,22 @@ def f3(x) -> str:
     """Plain 3-decimal string (the committed reports' precision), '-' for negatives (ASCII)."""
     s = f"{x:.{DECIMALS}f}"
     return "0.000" if s == "-0.000" else s
+
+
+def pct(x) -> str:
+    """A rate as a percentage with one decimal ('88.9%'), as printed in numbers.json; tables escape the '%'."""
+    return f"{100 * x:.1f}%"
+
+
+def tex_pct(x) -> str:
+    return pct(x).replace("%", r"\%")
+
+
+def count_from_rate(rate: float, n: int, what: str) -> int:
+    """The number of flagged trials behind a committed 3-decimal rate over n trials — required to be unique."""
+    ks = [k for k in range(n + 1) if f3(k / n) == f3(rate)]
+    require(len(ks) == 1, f"{what}: rate {f3(rate)} over {n} trials maps to {ks}")
+    return ks[0]
 
 
 def tex_num(s: str) -> str:
