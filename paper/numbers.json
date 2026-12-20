@@ -929,8 +929,8 @@
   "value": 0.0
  },
  "T4.image_fmnist.b01.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "none proposed",
   "source": "docs/audits/agent_value_part3.md",
   "value": null
  },
@@ -959,8 +959,8 @@
   "value": 0.0
  },
  "T4.image_fmnist.b1.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "none proposed",
   "source": "docs/audits/agent_value_part3.md",
   "value": null
  },
@@ -989,8 +989,8 @@
   "value": 0.2
  },
  "T4.image_fmnist.b2.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "not retrained",
   "source": "docs/audits/agent_value_part3.md",
   "value": null
  },
@@ -1054,6 +1054,36 @@
   "source": "docs/audits/agent_value_part3.md",
   "value": 0.978
  },
+ "T4.image_fmnist.luna_none.detection": {
+  "how": "from the committed report, row 'GPT-5.6 Luna none · static · stats', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "98.1%",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 0.981
+ },
+ "T4.image_fmnist.luna_none.false_alarm": {
+  "how": "from the committed report, row 'GPT-5.6 Luna none · static · stats', column 'false alarms (all 104 controls)'; the 3-decimal rate x 104 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "30/104",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 30
+ },
+ "T4.image_fmnist.luna_none.j": {
+  "how": "from the committed report, row 'GPT-5.6 Luna none · static · stats', column 'J = detection − false alarms' (with its 95% interval)",
+  "printed": "0.692 [0.603, 0.779]",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 0.692
+ },
+ "T4.image_fmnist.luna_none.names_fault": {
+  "how": "from the committed report, row 'GPT-5.6 Luna none · static · stats', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "78.6%",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 0.786
+ },
+ "T4.image_fmnist.luna_none.verified_repair": {
+  "how": "from the committed report, row 'GPT-5.6 Luna none · static · stats', column 'repair: verified recovery'; shown as a percentage",
+  "printed": "89.7%",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 0.897
+ },
  "T4.image_fmnist.sonnet_off.detection": {
   "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'detection (faulty, by mechanism)'; shown as a percentage",
   "printed": "100.0%",
@@ -1067,8 +1097,8 @@
   "value": 0
  },
  "T4.image_fmnist.sonnet_off.j": {
-  "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'J = detection − false alarms' (with its 95% interval)",
-  "printed": "1.000 [0.936, 1.000]",
+  "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'J = detection − false alarms' (with its 95% interval); DAGGER printed: the source marks this interval ('‡'): every faulty trial was detected and no control was flagged, so every bootstrap resample gives J = 1.000 and the case bootstrap is degenerate; the interval is instead detection's exact Clopper-Pearson limits minus the false-alarm rate's (scripts/agent_value_table.summarize)",
+  "printed": "1.000 [0.936, 1.000]†",
   "source": "docs/audits/agent_value_part3.md",
   "value": 1.0
  },
@@ -1109,8 +1139,8 @@
   "value": 0.0
  },
  "T4.tabular_adult.b01.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "none proposed",
   "source": "docs/audits/agent_value_part1_200.md",
   "value": null
  },
@@ -1139,8 +1169,8 @@
   "value": 0.0
  },
  "T4.tabular_adult.b1.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "none proposed",
   "source": "docs/audits/agent_value_part1_200.md",
   "value": null
  },
@@ -1169,8 +1199,8 @@
   "value": 0.8
  },
  "T4.tabular_adult.b2.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "not retrained",
   "source": "docs/audits/agent_value_part1_200.md",
   "value": null
  },
@@ -1217,8 +1247,8 @@
   "value": 0
  },
  "T4.tabular_adult.luna_medium.j": {
-  "how": "from the committed report, row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval)",
-  "printed": "1.000 [0.927, 1.000]",
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval); DAGGER printed: the source marks this interval ('‡'): every faulty trial was detected and no control was flagged, so every bootstrap resample gives J = 1.000 and the case bootstrap is degenerate; the interval is instead detection's exact Clopper-Pearson limits minus the false-alarm rate's (scripts/agent_value_table.summarize)",
+  "printed": "1.000 [0.927, 1.000]†",
   "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
@@ -1234,6 +1264,36 @@
   "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
+ "T4.tabular_adult.luna_none.detection": {
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=none, strict) · static · stats.v2', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "98.6%",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 0.986
+ },
+ "T4.tabular_adult.luna_none.false_alarm": {
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=none, strict) · static · stats.v2', column 'false alarms (all 92 controls)'; the 3-decimal rate x 92 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "70/92",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 70
+ },
+ "T4.tabular_adult.luna_none.j": {
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=none, strict) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval)",
+  "printed": "0.225 [0.140, 0.318]",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 0.225
+ },
+ "T4.tabular_adult.luna_none.names_fault": {
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=none, strict) · static · stats.v2', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "89.4%",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 0.894
+ },
+ "T4.tabular_adult.luna_none.verified_repair": {
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=none, strict) · static · stats.v2', column 'repair: verified recovery'; shown as a percentage",
+  "printed": "94.2%",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 0.942
+ },
  "T4.tabular_adult.sonnet_off.detection": {
   "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'detection (faulty, by mechanism)'; shown as a percentage",
   "printed": "100.0%",
@@ -1247,8 +1307,8 @@
   "value": 0
  },
  "T4.tabular_adult.sonnet_off.j": {
-  "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval)",
-  "printed": "1.000 [0.927, 1.000]",
+  "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval); DAGGER printed: the source marks this interval ('‡'): every faulty trial was detected and no control was flagged, so every bootstrap resample gives J = 1.000 and the case bootstrap is degenerate; the interval is instead detection's exact Clopper-Pearson limits minus the false-alarm rate's (scripts/agent_value_table.summarize)",
+  "printed": "1.000 [0.927, 1.000]†",
   "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },

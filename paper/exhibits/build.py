@@ -567,18 +567,23 @@ T4_COLS = [("detection", "detection (faulty, by mechanism)"), ("false_alarm", "f
            ("verified_repair", "repair: verified recovery")]
 
 
+T4_NO_REPAIR = {"b1": "none_proposed", "b01": "none_proposed", "b2": "not_retrained"}
+
+
 def t4(ctx: Ctx) -> None:
     blocks = {
         "tabular_adult": [("b1", AV1, "B1 band, final epoch (public band)"),
                           ("b01", AV1, "B0 ∨ B1 (nonzero exit or final metric outside the band)"),
                           ("b2", AV1, "B2 config delta"),
                           ("haiku", AV1, "claude-haiku-4-5-20251001 · static · stats.v2"),
+                          ("luna_none", AV2, "gpt-5.6-luna (effort=none, strict) · static · stats.v2"),
                           ("luna_medium", AV2, "gpt-5.6-luna (effort=medium, strict) · static · stats.v2"),
                           ("sonnet_off", AV2, "claude-sonnet-5 (thinking=disabled) · static · stats.v2")],
         "image_fmnist": [("b1", AV3, "B1 band, final epoch (public band)"),
                          ("b01", AV3, "B0 ∨ B1 (nonzero exit or final metric outside the band)"),
                          ("b2", AV3, "B2 config delta"),
                          ("haiku", AV3, "Haiku 4.5 · static · stats"),
+                         ("luna_none", AV3, "GPT-5.6 Luna none · static · stats"),
                          ("luna_medium", AV3, "GPT-5.6 Luna medium · static · stats"),
                          ("sonnet_off", AV3, "Sonnet 5 thinking off · static · stats")]}
     body = []
@@ -598,9 +603,16 @@ def t4(ctx: Ctx) -> None:
                 cell = r[col_name]
                 nk = f"T4.{w}.{key}.{col}"
                 if cell.startswith("not verified"):
-                    row.append("--")
-                    ctx.num.add(nk, None, "--", rel, "baselines are not trained, so repair is not verified")
+                    require(key in T4_NO_REPAIR, f"T4 {w} {key}: 'not verified' on a row that is not a baseline")
+                    txt = tname("t4_cells", T4_NO_REPAIR[key])
+                    row.append(txt)
+                    ctx.num.add(nk, None, name("t4_cells", T4_NO_REPAIR[key]), rel,
+                                "baselines are not trained, so repair is not verified: the range alarms propose no "
+                                "repair; the configuration diff names a change but nothing is retrained")
                     continue
+                marked = "†" in cell or "‡" in cell
+                require(not marked or col in ("j", "names_fault", "verified_repair", "detection", "false_alarm"),
+                        f"T4 {w} {key}: marker in column {col}")
                 pt, lo, hi = parse_val(cell)
                 how = f"from the committed report, row '{first}', column '{col_name}'"
                 if col == "false_alarm":
@@ -608,8 +620,18 @@ def t4(ctx: Ctx) -> None:
                     row.append(ctx.num.add(nk, k, frac(k, n_ctrl), rel, how + f"; the 3-decimal rate x {n_ctrl} control "
                                            "trials (one per control case; the unique count that prints as that rate)"))
                 elif col == "j":
-                    ctx.num.add(nk, pt, f"{f3(pt)} [{f3(lo)}, {f3(hi)}]", rel, how + " (with its 95% interval)")
-                    row.append(tex_num(f3(pt)) + " " + tex_ci(lo, hi))
+                    why = ""
+                    if marked:
+                        require(f3(pt) == "1.000" and not key.startswith("b"),
+                                f"T4 {w} {key}: J interval marked in the source, but J = {f3(pt)} on row {key}")
+                        why = ("; DAGGER printed: the source marks this interval ('" + ("‡" if "‡" in cell else "†")
+                               + "'): every faulty trial was detected and no control was flagged, so every bootstrap "
+                               "resample gives J = 1.000 and the case bootstrap is degenerate; the interval is instead "
+                               "detection's exact Clopper-Pearson limits minus the false-alarm rate's "
+                               "(scripts/agent_value_table.summarize)")
+                    ctx.num.add(nk, pt, f"{f3(pt)} [{f3(lo)}, {f3(hi)}]" + ("†" if marked else ""), rel,
+                                how + " (with its 95% interval)" + why)
+                    row.append(tex_num(f3(pt)) + " " + tex_ci(lo, hi) + (r"$^\dagger$" if marked else ""))
                 else:
                     row.append(ctx.num.add(nk, pt, pct(pt), rel, how + "; shown as a percentage").replace("%", r"\%"))
             body.append(row)
