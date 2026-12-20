@@ -211,10 +211,14 @@ def t1(ctx: Ctx) -> None:
         fn = sum(n for _, n in c["f"].values())
         require((fn, cs["healthy"][1], cs["benign"][1], cs["all"][1]) == (180, 20, 72, 92), f"T1 denominators {fn}")
         how_c = "count over trials, static protocol, no-statistics arm, faulty non-crash trials (2 per case)"
-        ctx.num.add(f"T1.{key}.J", j, f3(j), src + "; checked against " + P2_GEN + " (H11 table) and " + AV2,
-                    "NOT PRINTED in T1 (kept for the text): J = DET - FA; DET = unweighted mean over the 4 non-crash "
-                    "fault types of the detection rate; FA = share of the 92 control trials flagged "
-                    "(harness/prereg_part3.Side)")
+        close(j, det - cs["all"][0] / cs["all"][1], f"T1 {key}: J != mean detection - false-alarm rate")
+        mean_det = ctx.num.add(f"T1.{key}.mean_detection", det, pct(det),
+                               src + "; checked against " + P2_GEN + " (H11 table)",
+                               "unweighted mean over the 4 non-crash fault types of the detection rate on faulty trials "
+                               "(harness/prereg_part3.Side), as a percentage")
+        j_txt = ctx.num.add(f"T1.{key}.J", j, f3(j), src + "; checked against " + P2_GEN + " (H11 table) and " + AV2,
+                            "J = DET - FA; DET = unweighted mean over the 4 non-crash fault types of the detection rate; "
+                            "FA = share of the 92 control trials flagged (harness/prereg_part3.Side)")
         body.append([tname("short", key),
                      ctx.num.add(f"T1.{key}.faulty_flagged", fk, frac(fk, fn), src, how_c + "; flagged = detected"),
                      ctx.num.add(f"T1.{key}.healthy_flagged", cs["healthy"][0], frac(*cs["healthy"]), src,
@@ -222,10 +226,12 @@ def t1(ctx: Ctx) -> None:
                      ctx.num.add(f"T1.{key}.benign_flagged", cs["benign"][0], frac(*cs["benign"]), src,
                                  "count of legitimate-edit control trials with detected = true"),
                      ctx.num.add(f"T1.{key}.all_false_alarms", cs["all"][0], frac(*cs["all"]), src,
-                                 "count of all control trials with detected = true")])
+                                 "count of all control trials with detected = true"),
+                     mean_det.replace("%", r"\%"), tex_num(j_txt)])
     hdr = [["", tname("measures", "faulty_flagged"), tname("measures", "healthy_flagged"),
-            tname("measures", "benign_flagged"), tname("measures", "all_false_alarms")]]
-    ctx.out["tables/t1_opening_example.tex"] = booktabs("lrrrr", hdr, body)
+            tname("measures", "benign_flagged"), tname("measures", "all_false_alarms"),
+            tname("measures", "mean_detection"), tname("measures", "j")]]
+    ctx.out["tables/t1_opening_example.tex"] = booktabs("lrrrrrr", hdr, body)
 
 
 # ---------------------------------------------------------------------------------------------- T2

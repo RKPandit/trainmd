@@ -38,4 +38,5 @@ Every table and figure of the paper is built by script; nothing here is hand-edi
 Detection, "Correct identification" and "Verified recovery" print as percentages with one decimal; false alarms as counts
 k/n; J and gains as three-decimal values. A count in T3 or T4 that comes from a committed report is recovered from
 its printed three-decimal rate and the number of control trials, and the build stops unless exactly one count
-prints as that rate. T1's J values are not printed but are kept in `numbers.json` for the text.
+prints as that rate. T1's mean detection is the unweighted mean of the detection rate over the four non-crash fault types; its J
+is that mean minus the false-alarm rate over the 92 controls.
