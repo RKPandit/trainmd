@@ -848,3 +848,47 @@ verdict uses evidence).**
    diagnosed items. No pre-registered verdict uses evidence. The scorer stays frozen (evidence v2.3), and no evidence set is widened after the fact. A future scorer could
    admit the input-shaping span for channel faults, and a future static agent could show line numbers; either
    change would need its own pre-declared rescore.
+
+**L45 — The registered bootstrap resamples the two naming variants of one (mechanism, strength, seed) as separate cases (recorded 2026-12-20;
+exploratory follow-up; no verdict changes).**
+1. **What.** Data leakage and metric inflation each have a descriptive-key and a neutral-key variant. For one
+   (strength, seed) the two variants share the mechanism, the strength and the seed and differ in key names; their
+   recorded metrics are identical in 30 of 36 Part 3 pairs. The 6 pairs of seed 43 differ: in each, the two variants
+   were built on different AMD models (EPYC 7763 and EPYC 9V74), and image training at seed 43 is not identical
+   across these two models (at seeds 42 and 45 it is; L46). Every registered bootstrap resamples case ids within a
+   mechanism, so the two variants are drawn as if independent. This holds for the nine Part 3
+   tests and also for the tabular leakage variants in Parts 1 and 2 (`prereg_part1`, `prereg_part2` resample case
+   ids the same way).
+2. **How large, for Part 3.** `docs/audits/stage4_part3_variant_sensitivity.md` (EXPLORATORY, post hoc) repeats the
+   nine Part 3 tests with faulty cases resampled by cluster (mechanism, strength, seed) and everything else as
+   registered, and reports both intervals, their width ratio and an exploratory Holm over the new p-values. The
+   tabular Parts 1 and 2 are not re-analysed.
+3. **Not addressed.** The same seeds are reused across fault types (each mechanism is built on seeds 42–47 at each
+   strength), so cases of different mechanisms are not seed-independent; no analysis resamples across that reuse.
+
+**L46 — Image training at seed 43 is not identical on AMD EPYC 7763 and EPYC 9V74; the 2026-09-30 image
+certification relied on agreement shown on the tabular workload only. Repair verification shows no CPU dependence in
+the stored data (recorded 2026-12-20; read-only check; no case, stored result or verdict changes).**
+1. **What differs.** Of the 36 Part 3 naming-variant pairs (leakage, metric inflation; 3 strengths × 6 seeds), 18
+   were built on the same CPU model and all 18 are identical. 18 were built across an EPYC 7763 and an EPYC 9V74:
+   12 are identical (seeds 42 and 45), 6 differ (all seed 43, both mechanisms, all three strengths). Within seed 43
+   the final checkpoint depends only on the build CPU model (same model → identical checkpoint). Visible accuracy
+   differs by up to 0.0034 and the recorded σ distances by up to 0.39 (visible) and 0.79 (hidden). All 230 image cases
+   come from one certify run (CI 36642567310) and were built once; each seed-43 case's visible files agree with its
+   own recorded values, and every label is computed from the case's own build, so no recorded answer is affected.
+2. **The certification basis.** DECISIONS 2026-09-30 accepted the image cases built on EPYC 7763, 9V74 and 9V45 as
+   "AMD models with recorded agreement". That agreement (DECISIONS 2026-09-25, HYPOTHESES) was shown by certify runs
+   on the TABULAR workload (152 margin-table rows). For the image workload it does not hold at seed 43. Only the
+   variant pairs allow a cross-model comparison of builds; whether other image cases would build differently on
+   another AMD model is not known.
+3. **Repair verification (all image cases, Part 3).** Verification retrains each repaired configuration on the
+   hidden seeds 100–102, never on the build seed, and the per-seed results are memoized by a content key. The Part 3
+   sweeps have 4,023 recovery files: 1,009 repairs rejected before training and 3,014 verified, over 23 distinct
+   memo keys. The static sweep's verifications were computed on an EPYC 7763 (2,362 files), the ReAct sweep's on an
+   EPYC 9V74 (652). 19 keys were verified on both models, and their stored per-seed results (hidden and visible
+   metric, seeds 100–102) are identical, so 0 of the 3,007 scored trials on those keys would change verdict under
+   the other model's results. 4 keys (7 ReAct trials) were verified on the 9V74 only; the stored data cannot test
+   them. One of these (2 trials, not recovered) lies 0.0022 below the tolerance, the closest margin of any verified
+   configuration.
+4. **Not addressed.** No case was rebuilt and no verification was re-run; whether image training at other seeds
+   differs between the AMD models is unknown beyond the variant pairs.
