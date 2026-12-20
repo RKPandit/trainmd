@@ -892,3 +892,49 @@ the stored data (recorded 2026-12-20; read-only check; no case, stored result or
    configuration.
 4. **Not addressed.** No case was rebuilt and no verification was re-run; whether image training at other seeds
    differs between the AMD models is unknown beyond the variant pairs.
+
+**L47 — Agent-visible labels differ by case type: run seed, case number, build-order time stamps (tabular),
+`config.yaml` formatting, the neutral variants' workload name and a `__pycache__` file (recorded 2026-12-20; read-only
+audit and answer scan, `docs/audits/stage4_case_labels.md` from `scripts/case_labels.py`; no case rebuilt, no trial
+re-run, no verdict changes).**
+1. **The labels** (both workloads unless stated; counts are of the 200 tabular / 230 image cases):
+   - *Run seed*, in the first log line (`Training seed=N`) and `config.resolved.yaml` (`seed: N`): faulty 42–47,
+     untouched healthy runs 50–69, legitimate edits 70–157 (image 70–169). Separates faulty cases from controls and
+     healthy runs from all others in 200/200 and 230/230 cases.
+   - *Case number*, in the instruction (`Case ID: case_NNNN`) and in a crash traceback's file path: assigned in design
+     order (tabular faulty 0001–0108, healthy 0109–0128, edits 0129–0200; image faulty 0201–0326, healthy 0327–0346,
+     edits 0347–0430). Same separation, 200/200 and 230/230.
+   - *Log time stamps*, on every log line: the tabular cases were built in design order, so one time threshold
+     separates faulty cases from controls and one window the healthy runs (200/200 each). The image cases were built
+     in parallel shards and their time stamps do not separate the groups (best 176/230 and 79/230).
+   - *`config.yaml` formatting* (comments, blank lines, `[a, b]` lists): the healthy runs keep the source file's
+     formatting, every other case is rewritten by the YAML writer (L43 item 2): 200/200 and 230/230.
+   - *Workload name*, in the instruction: `tabular_adult_neutral` / `image_fmnist_neutral` for the neutral-name fault
+     variants only (18/18 tabular, 36/36 image; no control).
+   - *`__pycache__/datautil.cpython-311.pyc`* in the tabular workspace of the data-leakage (both variants) and
+     label-corruption cases (54/108 faulty, 0/92 controls), shown by the list-files tool: every tabular tool-use trial
+     on those fault types listed it (648 trials in the first experiment, 216 in the second). Tabular tool use had no
+     controls, so there it separates three fault types from the other two. None in the image workspaces.
+   - Checked with no label found: `config.resolved.yaml` formatting, the other list-files entries, every other
+     public-card value, `datautil.py`, `train.py` outside the neutral variants' renamed keys, the first log line's
+     template and the `metrics.jsonl` field names.
+2. **Why they matter little within a trial, and what was not tested.** One trial shows one case, so none of these
+   is a pattern the agent can see; the instruction says nothing about seeds, case numbers or time stamps. Whether a
+   model trained on, or holding, several case files could use them was not tested; nor was any agent run on cases
+   with the labels removed.
+3. **The answers (exploratory scan of every trial the paper's Table 2 counts; rules in the report).** Answers
+   (rationale, fault name, repair) that mention the run's own seed or change it: **52** (33 name the value, 19 change
+   the seed); all 52 give the seed as a reason for the verdict (read one by one). By experiment: Study 1 first
+   experiment 25 (Haiku static 24: faulty 14, control 10; Luna static 1 control), second experiment 3 (Luna static,
+   controls), Study 2 24 (Haiku static: faulty 21, control 3); none in tool use. 17 of the 52 are on controls, 16 of
+   them false alarms. 46 of the 52 also cite the reference seed set, the pattern L43 item 3 counts. Answers that
+   mention a case number: **0**; a log time stamp or date: **0**; `__pycache__`: **0**. In the model's text outside
+   the answer, where kept, the same patterns match 1,337 records for the seed, 30 for a case number (mostly "the
+   training run for case_00NN") and 20 for time (mostly quoted log lines); these were not read for reasons.
+   - L43 item 3's rule, re-applied as written by the new script, gives 24 / 5 / 0 / 20 / 0 against L43's printed
+     25 / 12 / 0 / 23 / 2 (same denominators). L43's phrase list was not recorded; L43 is left as it is.
+4. **Recommendation for future builds.** Seeds, case numbers, time stamps and file formatting should not depend on
+   the type of case: draw seeds from one pool and case numbers in a shuffled order, build in shuffled order or
+   normalise the log clock, write every `config.yaml` with one writer, give variants the workload's own name, and
+   remove build by-products (`__pycache__`) from the workspace. A build-time check should confirm that no
+   agent-visible field other than the planted change and the training result differs by case type.
