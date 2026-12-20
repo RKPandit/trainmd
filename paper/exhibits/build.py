@@ -248,6 +248,8 @@ def _design(ctx: Ctx, sweeps, key: str) -> dict:
     healthy = [c for c in ctrl if c["operator_id"] in HEALTHY_OPS]
     benign = [c for c in ctrl if c["operator_id"] not in HEALTHY_OPS]
     agents, confs = set(), set()
+    confs_by_agent = defaultdict(set)
+    n_exploratory = 0
     arms = defaultdict(set)
     reps = defaultdict(set)
     trials = 0
@@ -263,6 +265,7 @@ def _design(ctx: Ctx, sweeps, key: str) -> dict:
             agents.add(cell["agent"])
             arms[cell["agent"]].add(cell["anchor"])
             confs.add((cell["model"], cell.get("effort"), cell.get("thinking")))
+            confs_by_agent[cell["agent"]].add((cell["model"], cell.get("effort"), cell.get("thinking")))
             per[(cell["case_id"], cell["model"], cell.get("effort"), cell.get("thinking"), cell["agent"],
                  cell["anchor"])] += 1
         for (cid, *_rest), n in per.items():
@@ -273,20 +276,27 @@ def _design(ctx: Ctx, sweeps, key: str) -> dict:
         require(len(recs) + n_expl == len(cells) and n_expl == n_expl_cells,
                 f"T2 {s}: {len(recs)} confirmatory + {n_expl} exploratory records != {len(cells)} cells ({n_expl_cells} exploratory)")
         trials += len(recs)
-    return {"by_mech": by_mech, "faulty": len(faulty), "healthy": len(healthy), "benign": len(benign),
+        n_exploratory += n_expl
+    return {"confs_by_agent": confs_by_agent, "n_exploratory": n_exploratory,"by_mech": by_mech, "faulty": len(faulty), "healthy": len(healthy), "benign": len(benign),
             "benign_types": len({c["operator_id"] for c in benign}), "cases": len(cases), "agents": agents,
             "arms": arms, "confs": len(confs), "reps": reps, "trials": trials}
 
 
+EXPERIMENTS = [("study1_first", ("stage4_part1",), "tabular_adult"),
+               ("study1_second", ("stage4_part2", "stage4_part2_react"), "tabular_adult"),
+               ("study2", IMAGE, "image_fmnist")]
+
+
 def t2(ctx: Ctx) -> None:
+    """Design, case counts only (columns: workloads)."""
     d = {"tabular_adult": _design(ctx, TABULAR, "tabular"), "image_fmnist": _design(ctx, IMAGE, "image")}
     t, i = d["tabular_adult"], d["image_fmnist"]
     require((t["cases"], t["faulty"], t["healthy"], t["benign"]) == (200, 108, 20, 72), f"T2 tabular design {t}")
     require((i["cases"], i["faulty"], i["healthy"], i["benign"]) == (230, 126, 20, 84), f"T2 image design {i}")
     require(i["trials"] == 4272 + 1840, f"T2 image trials {i['trials']} != the verdicts document's 4272 + 1840")
     wl = list(d)
-    src = {"tabular_adult": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
-           "image_fmnist": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)"}
+    src = {"tabular_adult": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
+           "image_fmnist": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)"}
     body = []
     mechs = ["data_leakage", "metric_inflation", "label_corruption", "lr_warmup", "lr_decay_unit", "shape_mismatch"]
     body.append([r"\textit{" + tname("design", "faulty_by_type") + "}"] + [""] * len(wl))
@@ -301,39 +311,64 @@ def t2(ctx: Ctx) -> None:
                                   ("healthy", "healthy", "count of untouched healthy control cases"),
                                   ("benign_types", "benign_types", "count of distinct legitimate-edit control types"),
                                   ("benign", "benign", "count of legitimate-edit control cases"),
-                                  ("cases", "cases", "count of all cases"),
-                                  ("configs", "confs", "count of distinct model configurations (model + reasoning "
-                                                       "setting) in the sweep plans")):
+                                  ("cases", "cases", "count of all cases")):
         body.append([tname("design", label_key)] + [ctx.num.add(f"T2.{w}.{label_key}", d[w][field], str(d[w][field]),
                                                                 src[w], how) for w in wl])
-    body.append([tname("design", "protocols")] + [", ".join(tname("protocols", a) for a in ("static", "react")
-                                                            if a in d[w]["agents"]) for w in wl])
-    for agent in ("static", "react"):
-        body.append([f"{tname('design', 'arms')}, {tname('protocols', agent)}"]
-                    + [", ".join(tname("reference_arms", a) for a in ("off", "stats", "rule") if a in d[w]["arms"][agent])
-                       or "--" for w in wl])
-    for agent in ("static", "react"):
-        row = [f"{tname('design', 'repeats')}, {tname('protocols', agent)}"]
-        for w in wl:
-            parts = []
-            for kind in ("faulty", "control"):
-                lab = tname("design", kind)
-                ns = sorted(d[w]["reps"].get((agent, kind), set()))
-                if not ns:
-                    parts.append(f"{lab} --")
-                    continue
-                txt = "--".join(str(x) for x in (ns if len(ns) == 1 else (ns[0], ns[-1])))
-                ctx.num.add(f"T2.{w}.repeats.{agent}.{kind}", ns, txt, src[w],
-                            "trials per case per model configuration and arm, from the sweep plans' cells")
-                parts.append(f"{lab} {txt}")
-            row.append(", ".join(parts))
-        body.append(row)
-    body.append([tname("design", "trials")] + [ctx.num.add(f"T2.{w}.trials", d[w]["trials"], f"{d[w]['trials']:,}", src[w],
-                                                           "count of confirmatory trial records (exploratory arm "
-                                                           "excluded); equals the planned cells minus the exploratory "
-                                                           "ones").replace(",", "{,}") for w in wl])
     hdr = [[""] + [tname("workloads", w) for w in wl]]
     ctx.out["tables/t2_design.tex"] = booktabs("lll", hdr, body)
+
+
+def t2_experiments(ctx: Ctx) -> None:
+    """Design of the three experiments: configurations, statistics conditions, trials per case, trials analysed."""
+    d = {k: _design(ctx, sweeps, k) for k, sweeps, _w in EXPERIMENTS}
+    src = {k: "results_release/{" + ",".join(sweeps) + "} (*_plan.yaml cells, trials)" for k, sweeps, _w in EXPERIMENTS}
+    keys = [k for k, _s, _w in EXPERIMENTS]
+    body = [[tname("design", "workload")] + [tname("workloads", w) for _k, _s, w in EXPERIMENTS]]
+    body.append([tname("design", "configs")] + [
+        ctx.num.add(f"T2.experiments.{k}.configs", d[k]["confs"], str(d[k]["confs"]), src[k],
+                    "count of distinct model configurations (model + reasoning setting) in the sweep plans, both "
+                    "protocols, exploratory cells excluded") for k in keys])
+
+    def arms_cell(k, agent):
+        a = d[k]["arms"].get(agent, set())
+        return ", ".join(tname("reference_arms", x) for x in ("off", "stats", "rule") if x in {y.split(".")[0] for y in a}) or "--"
+
+    def reps_cell(k, agent):
+        parts = []
+        for kind in ("faulty", "control"):
+            ns = sorted(d[k]["reps"].get((agent, kind), set()))
+            if not ns:
+                parts.append(tname("design", "no_controls" if kind == "control" else "no_faulty"))
+                continue
+            txt = "--".join(str(x) for x in (ns if len(ns) == 1 else (ns[0], ns[-1])))
+            ctx.num.add(f"T2.experiments.{k}.{agent}.trials_per_case.{kind}", ns, txt, src[k],
+                        "trials per case per model configuration and statistics condition, from the sweep plans' cells")
+            parts.append(f"{tname('design', kind)} {txt}")
+        return ", ".join(parts)
+
+    for agent in ("static", "react"):
+        if agent == "react":
+            body.append([f"{tname('protocols', agent)}: {tname('design', 'configs_lc')}"] + [
+                ctx.num.add(f"T2.experiments.{k}.react.configs", len(d[k]["confs_by_agent"].get("react", ())),
+                            str(len(d[k]["confs_by_agent"].get("react", ()))), src[k],
+                            "count of distinct model configurations run in the tool-use protocol") for k in keys])
+        body.append([f"{tname('protocols', agent)}: {tname('design', 'arms_lc')}"] + [arms_cell(k, agent) for k in keys])
+        body.append([f"{tname('protocols', agent)}: {tname('design', 'per_case')}"] + [reps_cell(k, agent) for k in keys])
+    body.append([tname("design", "trials")] + [
+        ctx.num.add(f"T2.experiments.{k}.trials", d[k]["trials"], f"{d[k]['trials']:,}", src[k],
+                    "count of trial records included in the analysis (exploratory trials excluded); equals the "
+                    "planned cells minus the exploratory ones").replace(",", "{,}") for k in keys])
+    s1 = d["study1_first"]["trials"] + d["study1_second"]["trials"]
+    tab = _design(ctx, TABULAR, "tabular")["trials"]
+    require(s1 == tab, f"T2 experiments: Study 1 trials {s1} != tabular total {tab}")
+    ctx.num.add("T2.experiments.study1.trials_total", s1, f"{s1:,}", src["study1_first"] + " + " + src["study1_second"],
+                "NOT PRINTED: Study 1 trials included in the analysis, both experiments")
+    for k in keys:
+        ctx.num.add(f"T2.experiments.{k}.exploratory_excluded", d[k]["n_exploratory"], str(d[k]["n_exploratory"]), src[k],
+                    "NOT PRINTED: exploratory trial records excluded from every analysis (Study 1 first experiment: "
+                    "tool-use trials with the reasoning not passed back)")
+    hdr = [[""] + [tname("experiments", k) for k in keys]]
+    ctx.out["tables/t2_experiments.tex"] = booktabs("llll", hdr, body)
 
 
 # ---------------------------------------------------------------------------------------------- F1
@@ -814,7 +849,7 @@ def ta(ctx: Ctx) -> None:
 
 
 # ---------------------------------------------------------------------------------------------- driver
-EXHIBITS = [t1, t2, f1, f2, t3, t4, t5, t6, ta, ta_fraction]
+EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, t4, t5, t6, ta, ta_fraction]
 APPENDIX_FILES = {"tables/ta_prespecified_tests.tex", "tables/ta_screening.tex", "tables/ta_fraction_of_rule_gain.tex"}
 
 

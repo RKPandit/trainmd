@@ -8,7 +8,8 @@ Every table and figure of the paper is built by script; nothing here is hand-edi
 | exhibit | file | built from |
 |---|---|---|
 | T1 opening example | `tables/t1_opening_example.tex` | `results_release/stage4_part2`; checked against the Part 2 report's H11 table and `agent_value_part2_static.md` |
-| T2 design | `tables/t2_design.tex` | release `cases/*.json`, `*_plan.yaml` and trial records |
+| T2 design (case counts) | `tables/t2_design.tex` | release `cases/*.json` |
+| T2 experiments | `tables/t2_experiments.tex` | release `*_plan.yaml` cells and trial records, per experiment (exploratory trials excluded; their count is in `numbers.json`) |
 | F1 error components | `figures/f1_error_components.{pdf,json}` | Part 3 releases; checked against `stage4_part3_sensitivity.md` and `stage4_part3_verdicts.md` |
 | F2 grid (descriptive) | `figures/f2_grid.{pdf,json}` | Part 3 releases; checked against the generated Part 3 reports, `stage4_part3_descriptive.md` and the sensitivity report |
 | T3 statistics | `tables/t3_statistics.tex` | Part 3 releases + `stage4_part3_verdicts.md`, `agent_value_part3.md` |
