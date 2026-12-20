@@ -848,3 +848,17 @@ verdict uses evidence).**
    diagnosed items. No pre-registered verdict uses evidence. The scorer stays frozen (evidence v2.3), and no evidence set is widened after the fact. A future scorer could
    admit the input-shaping span for channel faults, and a future static agent could show line numbers; either
    change would need its own pre-declared rescore.
+
+**L45 — The registered bootstrap resamples the two naming variants of a run as separate cases (recorded 2026-12-20;
+exploratory follow-up; no verdict changes).**
+1. **What.** Data leakage and metric inflation each have a descriptive-key and a neutral-key variant. For one
+   (strength, seed) the two variants are built from the same training run, but every registered bootstrap resamples
+   case ids within a mechanism, so the two variants are drawn as if independent. This holds for the nine Part 3
+   tests and also for the tabular leakage variants in Parts 1 and 2 (`prereg_part1`, `prereg_part2` resample case
+   ids the same way).
+2. **How large, for Part 3.** `docs/audits/stage4_part3_variant_sensitivity.md` (EXPLORATORY, post hoc) repeats the
+   nine Part 3 tests with faulty cases resampled by run (mechanism, strength, seed) and everything else as
+   registered, and reports both intervals, their width ratio and an exploratory Holm over the new p-values. The
+   tabular Parts 1 and 2 are not re-analysed.
+3. **Not addressed.** The same seeds are reused across fault types (each mechanism is built on seeds 42–47 at each
+   strength), so cases of different mechanisms are not seed-independent; no analysis resamples across that reuse.
