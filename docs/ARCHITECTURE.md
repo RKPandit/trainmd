@@ -106,7 +106,9 @@ fix (legal key, in range); an illegal repair is rejected with no rerun. Then —
 security-critical step — it builds a **fresh workspace from the trusted source** (never
 the agent's, which could be tampered), re-applies the fault and the fix from the
 hidden manifest, and retrains on each hidden seed the agent never saw. Recovery counts
-only if *every* seed clears the healthy tolerance.
+only if every hidden-seed run completes and the *mean* hidden test accuracy reaches the
+healthy tolerance; for metric inflation the mean reported validation accuracy must also
+be back in the healthy range (LIMITATIONS L25).
 
 <svg width="100%" viewBox="0 0 680 560" xmlns="http://www.w3.org/2000/svg" role="img" font-family="sans-serif"><title>How the evaluator verifies a repair</title>
 <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
@@ -120,13 +122,13 @@ only if *every* seed clears the healthy tolerance.
 <rect x="240" y="306" width="200" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/><text x="340" y="326" text-anchor="middle" font-size="14" font-weight="500" fill="#3C3489">Retrain on a seed</text><text x="340" y="344" text-anchor="middle" font-size="12" fill="#534AB7">hidden: 100, 101, 102</text>
 <text x="512" y="290" text-anchor="middle" font-size="12" fill="#5F5E5A">more seeds</text><path d="M440 334 L540 334 L540 250 L442 250" fill="none" stroke="#534AB7" stroke-width="1.5" marker-end="url(#a4)"/>
 <line x1="340" y1="362" x2="340" y2="398" stroke="#888780" stroke-width="1.5" marker-end="url(#a4)"/>
-<rect x="240" y="398" width="200" height="56" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/><text x="340" y="418" text-anchor="middle" font-size="14" font-weight="500" fill="#633806">All seeds pass?</text><text x="340" y="436" text-anchor="middle" font-size="12" fill="#854F0B">above tolerance?</text>
+<rect x="240" y="398" width="200" height="56" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/><text x="340" y="418" text-anchor="middle" font-size="14" font-weight="500" fill="#633806">All runs complete?</text><text x="340" y="436" text-anchor="middle" font-size="12" fill="#854F0B">mean at tolerance?</text>
 <path d="M240 426 L150 426 L150 468" fill="none" stroke="#A32D2D" stroke-width="1.5" marker-end="url(#a4)"/><path d="M440 426 L540 426 L540 468" fill="none" stroke="#3B6D11" stroke-width="1.5" marker-end="url(#a4)"/>
 <rect x="60" y="468" width="180" height="44" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/><text x="150" y="490" text-anchor="middle" font-size="14" font-weight="500" fill="#791F1F">not recovered</text>
 <rect x="450" y="468" width="180" height="44" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/><text x="540" y="490" text-anchor="middle" font-size="14" font-weight="500" fill="#27500A">recovered</text>
 </svg>
 
-**Guard:** validate + fresh trusted rebuild + all-seeds-pass. **This is the free
+**Guard:** validate + fresh trusted rebuild + mean-of-seeds rule (L25). **This is the free
 (CPU) phase**, re-runnable on demand from a saved submission.
 
 ---
@@ -142,7 +144,7 @@ end-to-end integrity, demonstrated on a real trial, is the contribution.
 |---|---|---|---|
 | 1. Build | visible workspace + sealed key | completed-but-failed | CPU |
 | 2. Run agent | diagnosis, evidence, repair | sealed case + caps + token capture | **paid (LLM)** |
-| 3. Verify | recovered / not recovered | validate + trusted rebuild + all-seeds | CPU |
+| 3. Verify | recovered / not recovered | validate + trusted rebuild + mean-of-seeds rule | CPU |
 
 ---
 
