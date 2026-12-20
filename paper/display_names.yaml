@@ -37,12 +37,12 @@ fault_types:          # by fault MECHANISM (key variants of one mechanism are po
   data_leakage: "Data leakage"
   metric_inflation: "Metric inflation"
   label_corruption: "Label corruption"
-  lr_warmup: "Learning-rate warmup"
-  lr_decay_unit: "Learning-rate decay unit"
+  lr_warmup: "Learning-rate fault (rate too high)"
+  lr_decay_unit: "Learning-rate fault (decay per step)"
   shape_mismatch: "Crash"
 
 fault_variants:       # suffix for the renamed-key variant of a fault (where operators are listed separately)
-  neutral: "renamed keys"
+  neutral: "neutral names"
 
 control_types:        # by control operator
   control.healthy.v1: "Untouched healthy run"
@@ -70,8 +70,8 @@ measures:             # column and axis labels
   detection: "Detection"
   false_alarm: "False alarms"
   j: "J"
-  names_fault: "Names the fault"
-  verified_repair: "Verified repair"
+  names_fault: "Correct identification"
+  verified_repair: "Verified recovery"
   faulty_flagged: "Faulty trials flagged"
   healthy_flagged: "Untouched healthy runs flagged"
   benign_flagged: "Legitimate edits flagged"
@@ -89,13 +89,13 @@ design:               # T2 row labels
   faulty_total: "Faulty cases, total"
   healthy: "Untouched healthy runs"
   benign_types: "Legitimate edit types"
-  benign: "Legitimate edit cases"
+  benign: "Legitimate edits"
   cases: "Cases, total"
   configs: "Model configurations"
   protocols: "Protocols"
-  arms: "Reference arms"
+  arms: "Statistics conditions"
   repeats: "Repeats per condition"
-  trials: "Trials"
+  trials: "Trials included in the analysis"
   faulty: "faulty"
   control: "control"
 
@@ -120,7 +120,7 @@ figure_panels:        # short panel titles (F1)
   f1_b: "Pre-specified tests"
 
 verdicts:
-  CONFIRMING: "Confirming"
+  CONFIRMING: "Confirmed"
   UNTESTABLE: "Untestable"
   INCONCLUSIVE: "Inconclusive"
   "REFUTING (shown small)": "Refuting (shown small)"

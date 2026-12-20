@@ -35,7 +35,7 @@ Every table and figure of the paper is built by script; nothing here is hand-edi
 
 ## Number formats
 
-Detection, "names the fault" and "verified repair" print as percentages with one decimal; false alarms as counts
+Detection, "Correct identification" and "Verified recovery" print as percentages with one decimal; false alarms as counts
 k/n; J and gains as three-decimal values. A count in T3 or T4 that comes from a committed report is recovered from
 its printed three-decimal rate and the number of control trials, and the build stops unless exactly one count
 prints as that rate. T1's J values are not printed but are kept in `numbers.json` for the text.
