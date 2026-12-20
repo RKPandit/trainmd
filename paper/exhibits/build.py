@@ -151,6 +151,7 @@ def assert_part3_verdicts(res: dict) -> None:
             est = "; ".join(f"{m} {f3(r['per_mechanism'][m]['delta'])} [{f3(r['per_mechanism'][m]['lo'])}, "
                             f"{f3(r['per_mechanism'][m]['hi'])}]" for m in r["eligible"])
         require(d["estimate"] == est, f"{k}: estimate '{est}' != document '{d['estimate']}'")
+        require(d["p"] == f"{r['p']:.4f}", f"{k}: p {r['p']:.4f} != document {d['p']}")
 
 
 class Ctx:
@@ -714,6 +715,15 @@ def _verdict(v: str) -> str:
     return tname("verdicts", v)
 
 
+def p_str(p: float) -> str:
+    """A bootstrap or exact p at 4 decimals; exactly 0 (no resample of B = 10,000 on the null side) as '< 0.0002'."""
+    return "< 0.0002" if f"{p:.4f}" == "0.0000" else f"{p:.4f}"
+
+
+def tex_p(s: str) -> str:
+    return s.replace("<", "$<$")
+
+
 def ta(ctx: Ctx) -> None:
     res = ctx.p3res
     tests, screen = [], []
@@ -742,7 +752,8 @@ def ta(ctx: Ctx) -> None:
         tests.append(["H9" if first else "", tex_text(T) if first else "",
                       f"{tname('models', 'luna_default')} $-$ {tname('models', 'haiku')} detection, "
                       f"{tname('reference_arms', 'off')}: " + op_label(op),
-                      f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", _verdict(v9) if first else ""])
+                      f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", "--" if first else "",
+                      tname("multiple_tests", "h9") if first else "", _verdict(v9) if first else ""])
         first = False
     for d in h9:
         if d["operator"].startswith("leakage"):
@@ -765,13 +776,17 @@ def ta(ctx: Ctx) -> None:
         label = name("models", "haiku" if prov == "anthropic" else "luna_default")
         if d["verdict"] == "UNTESTABLE":
             tests.append(["H10", tex_text(T), f"Fraction of rule gain from statistics (detection): {tex_text(label)}", "--",
-                          _verdict("UNTESTABLE")])
+                          "--", tname("multiple_tests", "h10"), _verdict("UNTESTABLE")])
         else:
             pt, lo, hi = parse_val(d["f [95% CI]"])
             ctx.num.add(f"TA.H10.{key}", pt, f"{f3(pt)} [{f3(lo)}, {f3(hi)}]", P1_GEN + " (H10)",
                         "registered H10 fraction f with its 95% interval")
+            p10 = float(d["bootstrap p (f = 0.5)"])
+            ps = ctx.num.add(f"TA.p.H10.{key}", p10, p_str(p10), P1_GEN + " (H10, column 'bootstrap p (f = 0.5)')",
+                             "registered H10 bootstrap p for f = 0.5 (B = 10,000); 0.0000 printed as < 0.0002")
             tests.append(["H10", tex_text(T), f"Fraction of rule gain from statistics (detection): {tex_text(label)}",
-                          f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", _verdict(d["verdict"])])
+                          f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", tex_p(ps), tname("multiple_tests", "h10"),
+                          _verdict(d["verdict"])])
         elig = set() if d["eligible operators (rule − off ≥ 0.30)"] == "none" else set(
             x.strip() for x in d["eligible operators (rule − off ≥ 0.30)"].split(","))
         for s in sec:
@@ -785,12 +800,37 @@ def ta(ctx: Ctx) -> None:
                            tex_num(f3(gap)), "--", r"$\geq$ 0.30", "yes" if ok else "no"])
             ctx.num.add(f"TA.screen.H10.{key}.{s['operator']}", gap, f3(gap), P1_GEN + " (secondary table, rule arm)",
                         "screen: rule - off detection gap; operator enters f if gap >= 0.30")
+    # ---- tabular legitimate-edit contrasts (Part 1, static review only: the first experiment ran no tool-use controls)
+    p1_ctrl = Counter(r["_agent"] for r in ctx.data.records("stage4_part1") if r["_tier"] == "control")
+    require(set(p1_ctrl) == {"static"}, f"TA legitimate edits: Part 1 control trials by protocol {dict(p1_ctrl)}")
+    bt = next(t for t in md_tables(P1_GEN) if any("Benign controls" in h for h in t["headings"]))
+    require("Holm over the 4 contrasts" in (ROOT / P1_GEN).read_text(), "TA legitimate edits: multiplicity line changed")
+    require(len(bt["rows"]) == 4, f"TA legitimate edits: {len(bt['rows'])} contrasts")
+    for r in bt["rows"]:
+        d = dict(zip(bt["header"], r))
+        prov, arms_ = d["contrast"].split(":")
+        arm = arms_.split("-")[0]
+        label = tname("models", "haiku" if prov == "anthropic" else "luna_default")
+        pt, lo, hi = parse_val(d["Δ [Newcombe 95% CI]"])
+        pv = float(d["McNemar p"])
+        base = f"TA.legit.{prov}.{arm}"
+        ctx.num.add(base, pt, f"{f3(pt)} [{f3(lo)}, {f3(hi)}]", P1_GEN + " (Benign controls - paired arm contrast)",
+                    f"registered contrast: false-alarm rate on the 72 legitimate edits, {arm} - off, static review, "
+                    "paired by case; Newcombe 95% interval")
+        ps = ctx.num.add(f"TA.p.legit.{prov}.{arm}", pv, p_str(pv), P1_GEN + " (Benign controls - paired arm contrast)",
+                         "exact two-sided McNemar p")
+        tests.append([tname("test_names", "legit"), tex_text(T),
+                      f"{label}, {tname('protocols', 'static')}: {tname('reference_arms', arm)} $-$ "
+                      f"{tname('reference_arms', 'off')}, {tname('measures', 'legit_fa_rate')}",
+                      f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", tex_p(ps), tname("multiple_tests", "legit"),
+                      _verdict(d["verdict"])])
     # ---- tabular H11 / H12
     for hyp, model_label in (("H11", f"{tname('models', 'luna_medium')} $-$ {tname('models', 'luna_none')}"),
                              ("H12", f"{tname('models', 'sonnet_xhigh')} $-$ {tname('models', 'sonnet_off')}")):
         t = next(t for t in md_tables(P2_GEN) if any(hyp in h for h in t["headings"]) and t["header"][0] == "mechanism")
         v = re.search(r"\*\*(\w+)\*\*", t["headings"][-1]).group(1)
-        tests.append([hyp, tex_text(T), f"{model_label}, detection", "--", _verdict(v)])
+        tests.append([hyp, tex_text(T), f"{model_label}, detection", "--", "--", tname("multiple_tests", "h11_h12"),
+                      _verdict(v)])
         for r in t["rows"]:
             pt, lo, hi = parse_val(r[1])
             ok = r[2] == "yes"
@@ -824,12 +864,20 @@ def ta(ctx: Ctx) -> None:
                 pm = r["per_mechanism"][m]
                 ctx.num.add(f"TA.{k}.{m}", pm["delta"], f"{f3(pm['delta'])} [{f3(pm['lo'])}, {f3(pm['hi'])}]", src,
                             f"registered {k}: per fault type Delta J")
+                if j == 0:
+                    ps = ctx.num.add(f"TA.p.{k}", r["p"], p_str(r["p"]), src,
+                                     "registered H15 intersection-union p: the largest p among its qualifying fault types "
+                                     "(B = 10,000); 0.0000 printed as < 0.0002")
                 tests.append([hid if j == 0 else "", tex_text(I) if j == 0 else "", d + ", " + fault(m),
-                              f"{tex_num(f3(pm['delta']))} {tex_ci(pm['lo'], pm['hi'])}", _verdict(r["verdict"]) if j == 0 else ""])
+                              f"{tex_num(f3(pm['delta']))} {tex_ci(pm['lo'], pm['hi'])}", tex_p(ps) if j == 0 else "",
+                              tname("multiple_tests", "image") if j == 0 else "", _verdict(r["verdict"]) if j == 0 else ""])
             continue
         pt = r["f"] if r["kind"] == "f" else r["delta"]
         ctx.num.add(f"TA.{k}", pt, f"{f3(pt)} [{f3(r['lo'])}, {f3(r['hi'])}]", src, f"registered {k}")
-        tests.append([hid, tex_text(I), d, f"{tex_num(f3(pt))} {tex_ci(r['lo'], r['hi'])}", _verdict(r["verdict"])])
+        ps = ctx.num.add(f"TA.p.{k}", r["p"], p_str(r["p"]), src,
+                         f"registered {k} two-sided bootstrap p (B = 10,000); 0.0000 printed as < 0.0002")
+        tests.append([hid, tex_text(I), d, f"{tex_num(f3(pt))} {tex_ci(r['lo'], r['hi'])}", tex_p(ps),
+                      tname("multiple_tests", "image"), _verdict(r["verdict"])])
     # image screening: per fault type where the registered rule is per fault type
     for k, lower in (("H13a", name("models", "luna_none") + ", " + name("protocols", "static")),
                      ("H13b", name("models", "luna_none") + ", " + name("protocols", "react")),
@@ -864,15 +912,187 @@ def ta(ctx: Ctx) -> None:
                                fault(m), tex_num(f3(g)), "--", r"$\geq$ 0.30", "yes" if ok else "no"])
                 ctx.num.add(f"TA.screen.{k}.{m}", g, f3(g), VERDICTS_DOC + " (screen recomputed by the locked code)",
                             "screen: J(rule) - J(off) gap; the fault type enters f if gap >= 0.30")
-    hdr = [["Test", "Workload", "Contrast", "Estimate [95\\% CI]", "Verdict"]]
-    ctx.out["tables/ta_prespecified_tests.tex"] = booktabs("lllll", hdr, tests)
+    hdr = [["Test", "Workload", "Contrast", "Estimate [95\\% CI]", "p", tname("measures", "multiple_tests"), "Verdict"]]
+    ctx.out["tables/ta_prespecified_tests.tex"] = booktabs("lllllll", hdr, tests)
     hdr2 = [["Test", "Screened quantity", "Fault type", "Value", "Upper 95\\%", "Rule", "Passed"]]
     ctx.out["tables/ta_screening.tex"] = booktabs("lllrrll", hdr2, screen)
 
 
+VARIANT_DOC = "docs/audits/stage4_part3_variant_sensitivity.md"
+
+
+def ta_variant_check(ctx: Ctx) -> None:
+    """EXPLORATORY appendix table: the nine registered tests with the two naming variants drawn together
+    (docs/audits/stage4_part3_variant_sensitivity.md), beside the registered values (asserted equal to the verdicts)."""
+    res = ctx.p3res
+    t = next(t for t in md_tables(VARIANT_DOC) if t["header"][0] == "test")
+    require("EXPLORATORY" in (ROOT / VARIANT_DOC).read_text().splitlines()[0], "variant check: report not EXPLORATORY")
+    body, cur = [], None
+    for r in t["rows"]:
+        d = dict(zip(["test", "estimate", "reg", "reg_p", "tog", "tog_p", "ratio", "holm"], r))
+        if d["test"]:
+            cur = d["test"]
+        if "component" in d["estimate"] or "intersection" in d["estimate"]:
+            continue                       # clause components and H15's IU line: not part of this table
+        reg = res[cur]
+        mech = d["estimate"].split()[-1] if cur == "H15" else None
+        want = reg["per_mechanism"][mech] if mech else reg
+        pt_w = want["f"] if cur.startswith("H16") else want["delta"]
+        pt, lo, hi = parse_val(d["reg"])
+        require((f3(pt), f3(lo), f3(hi)) == (f3(pt_w), f3(want["lo"]), f3(want["hi"])),
+                f"variant check {cur} {mech or ''}: registered cell {d['reg']} != the registered verdict")
+        require(d["reg_p"] == p_str(want["p"]), f"variant check {cur}: registered p {d['reg_p']} != {p_str(want['p'])}")
+        tlo, thi = (float(x) for x in re.match(r"\[(\S+), (\S+)\]", d["tog"]).groups())
+        tp = d["tog_p"]
+        key = f"TA.variant.{cur}" + (f".{mech}" if mech else "")
+        src = VARIANT_DOC + " (EXPLORATORY)"
+        ctx.num.add(key + ".registered", pt, f"{f3(pt)} [{f3(lo)}, {f3(hi)}]", src + "; = " + VERDICTS_DOC,
+                    "registered estimate with its 95% interval")
+        ctx.num.add(key + ".registered_p", want["p"], p_str(want["p"]), src, "registered p (B = 10,000)")
+        ctx.num.add(key + ".together_ci", [tlo, thi], f"[{f3(tlo)}, {f3(thi)}]", src,
+                    "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn "
+                    "together; point estimate unchanged")
+        ctx.num.add(key + ".together_p", None if tp.startswith("<") else float(tp), tp, src,
+                    "EXPLORATORY: p with the variants drawn together (B = 10,000)")
+        what = tname("fault_types", mech) if mech else (
+            tname("models", COND_KEY[next(c for c in p3.CONDITION_NAMES if p3.CONDITION_NAMES[c] in cur)])
+            if "[" in cur else "")
+        est = tname("measures", "f_j" if cur.startswith("H16") else "delta_j")
+        body.append([cur.split("[")[0], what, est, f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", tex_p(p_str(want["p"])),
+                     tex_ci(tlo, thi), tex_p(tp)])
+    require(len({b[0] + b[1] for b in body}) == 11, f"variant check: {len(body)} rows (nine tests, H15 x 3)")
+    hdr = [["Test", "", "", r"\multicolumn{2}{c}{" + tname("variant_check", "registered") + "}",
+            r"\multicolumn{2}{c}{" + tname("variant_check", "together") + "}"],
+           ["", "", "", tname("variant_check", "estimate_ci"), "p", tname("variant_check", "ci"), "p"]]
+    ctx.out["tables/ta_variant_check.tex"] = booktabs("lllllll", hdr, body,
+                                                     note="% EXPLORATORY (post hoc): not pre-registered, no verdict.")
+
+
+MODEL_KEYS = {("claude-haiku-4-5-20251001", None, None): "haiku", ("gpt-5.6-luna", None, None): "luna_default",
+              ("claude-sonnet-5", None, "disabled"): "sonnet_off", ("claude-sonnet-5", "xhigh", None): "sonnet_xhigh",
+              ("gpt-5.6-luna", "none", None): "luna_none", ("gpt-5.6-luna", "medium", None): "luna_medium",
+              ("gpt-6-luna", "medium", None): "gpt6_luna_medium", ("gpt-6-sol", "medium", None): "gpt6_sol_medium"}
+MODEL_ORDER = ["haiku", "luna_default", "luna_none", "luna_medium", "sonnet_off", "sonnet_xhigh", "gpt6_luna_medium",
+               "gpt6_sol_medium"]
+
+
+def model_key(r) -> str:
+    c = r.get("conditions") or {}
+    k = ((r.get("model") or {}).get("model_id"), c.get("effort"), c.get("thinking"))
+    require(k in MODEL_KEYS, f"no display key for model configuration {k}")
+    return MODEL_KEYS[k]
+
+
+def _experiment_records(ctx: Ctx):
+    for k, sweeps, _w in EXPERIMENTS:
+        for s in sweeps:
+            for r in ctx.data.records(s):
+                yield k, s, r
+
+
+def ta_missing_answers(ctx: Ctx) -> None:
+    """DESCRIPTIVE: trials whose scored answer states no detection (submission.diagnosis.detected missing), per
+    experiment x protocol x model configuration, statistics conditions pooled; the records Table 2 counts."""
+    cells = defaultdict(lambda: {"f": 0, "f_miss": 0, "c": 0, "c_miss": 0})
+    for k, _s, r in _experiment_records(ctx):
+        cell = cells[(k, r["_agent"], model_key(r))]
+        missing = ((r.get("submission") or {}).get("diagnosis") or {}).get("detected") is None
+        kind = "c" if r["_tier"] == "control" else "f"
+        cell[kind] += 1
+        cell[kind + "_miss"] += missing
+    # Study 2 equals the committed descriptive report's 'detected not stated' column (n and count per condition x agent)
+    desc = {(r[0], r[1]): r for t in md_tables(DESC_DOC) if "detected not stated" in t["header"] for r in t["rows"]}
+    for cond, label in DESC_LABEL.items():
+        for agent in ("static", "react"):
+            c = cells[("study2", agent, COND_KEY[cond])]
+            n, miss = c["f"] + c["c"], c["f_miss"] + c["c_miss"]
+            want = desc[(label, agent)][6].split()[0]
+            require(f"{miss}/{n}" == want, f"missing answers, Study 2 {label} {agent}: {miss}/{n} != {DESC_DOC} {want}")
+    total = sum(c["f"] + c["c"] for c in cells.values())
+    require(total == 9120 + 6112, f"missing answers: {total} trials != the trials Table 2 counts")
+    body = []
+    exp_order = [k for k, _s, _w in EXPERIMENTS]
+    for key in sorted(cells, key=lambda x: (exp_order.index(x[0]), ("static", "react").index(x[1]),
+                                            MODEL_ORDER.index(x[2]))):
+        k, agent, mk = key
+        c = cells[key]
+        src = "results_release/{" + ",".join(next(sw for kk, sw, _w in EXPERIMENTS if kk == k)) + "} (trials)"
+        base = f"TA.missing.{k}.{agent}.{mk}"
+        how = ("trials whose scored answer states no detection (submission.diagnosis.detected missing; the "
+               "'detected not stated' column of " + DESC_DOC + "); statistics conditions pooled; DESCRIPTIVE")
+        row = [tname("experiments", k), tname("protocols", agent), tname("models", mk),
+               ctx.num.add(base + ".faulty", c["f"], f"{c['f']:,}", src, "faulty-case trials").replace(",", "{,}"),
+               ctx.num.add(base + ".faulty_missing", c["f_miss"], str(c["f_miss"]), src, how + "; faulty-case trials")]
+        if c["c"]:
+            row += [ctx.num.add(base + ".control", c["c"], f"{c['c']:,}", src, "control trials").replace(",", "{,}"),
+                    ctx.num.add(base + ".control_missing", c["c_miss"], str(c["c_miss"]), src, how + "; control trials")]
+        else:
+            row += ["--", "--"]
+        body.append(row)
+    hdr = [[tname("missing", "experiment"), tname("missing", "protocol"), tname("missing", "configuration"),
+            tname("missing", "faulty"), tname("missing", "without"), tname("missing", "control"),
+            tname("missing", "without")]]
+    ctx.out["tables/ta_missing_answers.tex"] = booktabs("lllrrrr", hdr, body,
+                                                       note="% DESCRIPTIVE: not a pre-registered analysis.")
+
+
+def _value_counts(vals) -> str:
+    c = Counter(vals)
+    if len(c) == 1:
+        return str(next(iter(c)))
+    return "; ".join(f"{v} ({n:,})" for v, n in sorted(c.items(), key=lambda kv: (-kv[1], str(kv[0]))))
+
+
+def ta_request_settings(ctx: Ctx) -> None:
+    """DESCRIPTIVE: the API request settings stored in each trial record, per experiment x model configuration."""
+    cells = defaultdict(lambda: defaultdict(list))
+    for k, _s, r in _experiment_records(ctx):
+        m = r.get("model") or {}
+        tc = r.get("tool_config") or {}
+        cell = cells[(k, model_key(r))]
+        cell["provider"].append(m.get("provider"))
+        cell["requested"].append(m.get("model_id"))
+        returned = sorted({t.get("api_model") for t in (r.get("llm_transcript") or []) if t.get("api_model")})
+        cell["returned"].append(", ".join(returned) if returned else "not stored")
+        if m.get("provider") == "openai":
+            cell["reasoning"].append(f"reasoning_effort: {m.get('reasoning_effort', 'not stored')}")
+        else:
+            cell["reasoning"].append(f"effort: {m.get('effort', 'not stored')}; thinking: {m.get('thinking', 'not stored')}")
+        strict = tc.get("strict", m.get("strict_tools"))
+        cell["strict"].append("not stored" if strict is None and "strict" not in tc and "strict_tools" not in m
+                              else ("yes" if strict else "no"))
+        cell["temperature"].append("not stored" if "temperature" not in m else
+                                   ("null" if m["temperature"] is None else m["temperature"]))
+        cell["max_tokens"].append(m.get("max_tokens", "not stored"))
+        cell["ts"].append((r.get("environment") or {}).get("timestamp_utc"))
+    body = []
+    exp_order = [k for k, _s, _w in EXPERIMENTS]
+    for key in sorted(cells, key=lambda x: (exp_order.index(x[0]), MODEL_ORDER.index(x[1]))):
+        k, mk = key
+        c = cells[key]
+        require(all(c["ts"]), f"request settings {key}: a trial has no timestamp")
+        src = "results_release/{" + ",".join(next(sw for kk, sw, _w in EXPERIMENTS if kk == k)) + "} (trials)"
+        base = f"TA.request.{k}.{mk}"
+        row = [tname("experiments", k), tname("models", mk)]
+        for f in ("provider", "requested", "returned", "reasoning", "strict", "temperature", "max_tokens"):
+            txt = _value_counts(c[f])
+            ctx.num.add(f"{base}.{f}", dict(Counter(map(str, c[f]))), txt, src,
+                        f"stored per trial ({f}); each value with its trial count if it varies; DESCRIPTIVE")
+            row.append(tex_text(txt).replace(",", "{,}") if f == "max_tokens" else tex_text(txt))
+        first, last = min(c["ts"])[:10], max(c["ts"])[:10]
+        row += [ctx.num.add(base + ".first", first, first, src, "date (UTC) of the earliest trial timestamp"),
+                ctx.num.add(base + ".last", last, last, src, "date (UTC) of the latest trial timestamp")]
+        body.append(row)
+    hdr = [[tname("request", x) for x in ("experiment", "configuration", "provider", "requested", "returned",
+                                           "reasoning", "strict", "temperature", "max_tokens", "first", "last")]]
+    ctx.out["tables/ta_request_settings.tex"] = booktabs("lllllllllll", hdr, body,
+                                                        note="% DESCRIPTIVE: values as stored in the trial records.")
+
+
 # ---------------------------------------------------------------------------------------------- driver
-EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, t4, t5, t6, ta, ta_fraction]
-APPENDIX_FILES = {"tables/ta_prespecified_tests.tex", "tables/ta_screening.tex", "tables/ta_fraction_of_rule_gain.tex"}
+EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, t4, t5, t6, ta, ta_fraction, ta_variant_check, ta_missing_answers]   # ta_request_settings: pending the name-scan decision
+APPENDIX_FILES = {"tables/ta_prespecified_tests.tex", "tables/ta_screening.tex", "tables/ta_fraction_of_rule_gain.tex",
+                  "tables/ta_variant_check.tex", "tables/ta_missing_answers.tex", "tables/ta_request_settings.tex"}
 
 
 def build(data_root: Path) -> dict[str, str]:

@@ -24,6 +24,8 @@ models:               # model configurations (model + reasoning setting)
   luna_none: "GPT-5.6 Luna, none"
   luna_medium: "GPT-5.6 Luna, medium"
   luna_default: "GPT-5.6 Luna, effort not set"   # tabular first study: no reasoning setting recorded
+  gpt6_luna_medium: "GPT-6 Luna, medium"          # tabular second experiment, static review only
+  gpt6_sol_medium: "GPT-6 Sol, medium"            # tabular second experiment, static review only
 
 short:                # short row labels where the model is fixed by the exhibit (T1, F1 panel A)
   luna_none: "none"
@@ -83,6 +85,10 @@ measures:             # column and axis labels
   difference: "Difference"
   rate: "Rate"
   gain_axis: "Gain, 95% CI"
+  multiple_tests: "Rule for multiple tests"
+  legit_fa_rate: "false-alarm rate on legitimate edits"
+  delta_j: "ΔJ"
+  f_j: "f_J"
   j_axis: "J (descriptive; 95% case-bootstrap intervals)"
 
 design:               # T2 row labels (t2_design, t2_experiments)
@@ -132,6 +138,43 @@ figure_panels:        # short panel titles (F1)
   f1_a: "Same 72 faulty cases (descriptive)"
   f1_b: "Pre-specified tests"
 
+test_names:           # appendix test table: rows without a hypothesis ID
+  legit: "Legitimate edits"
+
+multiple_tests:       # appendix test table: the pre-specified rule for multiple tests (docs/HYPOTHESES.md)
+  h9: "every qualifying fault type must pass"
+  h10: "Holm over the models tested"
+  legit: "Holm over four tests"
+  h11_h12: "Holm over the testable tests"
+  image: "Holm over nine tests"
+
+variant_check:        # appendix table (EXPLORATORY): naming variants drawn together
+  registered: "As registered"
+  together: "Naming variants drawn together"
+  estimate_ci: "Estimate [95% CI]"
+  ci: "95% CI"
+
+missing:              # appendix table (DESCRIPTIVE): answers without a stated detection
+  experiment: "Experiment"
+  protocol: "Protocol"
+  configuration: "Model configuration"
+  faulty: "Faulty-case trials"
+  control: "Control trials"
+  without: "without a usable answer"
+
+request:              # appendix table (DESCRIPTIVE): request settings stored in the trial records
+  experiment: "Experiment"
+  configuration: "Model configuration"
+  provider: "Provider"
+  requested: "Model requested"
+  returned: "Model returned by the API"
+  reasoning: "Reasoning or thinking setting"
+  strict: "Strict tool schema"
+  temperature: "Temperature"
+  max_tokens: "Maximum output tokens"
+  first: "First trial (UTC)"
+  last: "Last trial (UTC)"
+
 verdicts:
   CONFIRMING: "Confirmed"
   UNTESTABLE: "Untestable"
@@ -141,6 +184,10 @@ verdicts:
   REFUTING: "Refuting"
 
 tex:                  # LaTeX forms used verbatim in the tables (figures use the plain names above)
+  models.gpt6_luna_medium: 'GPT-6 Luna, \texttt{medium}'
+  models.gpt6_sol_medium: 'GPT-6 Sol, \texttt{medium}'
+  measures.delta_j: '$\Delta J$'
+  measures.f_j: '$f_J$'
   models.luna_none: 'GPT-5.6 Luna, \texttt{none}'
   models.luna_medium: 'GPT-5.6 Luna, \texttt{medium}'
   short.luna_none: '\texttt{none}'

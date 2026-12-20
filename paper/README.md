@@ -16,8 +16,10 @@ Every table and figure of the paper is built by script; nothing here is hand-edi
 | T4 agent versus alarm | `tables/t4_agent_vs_alarm.tex` | `agent_value_part1_200.md`, `agent_value_part2_static.md`, `agent_value_part3.md` section (iv) (its GPT-5.6 Luna none row was appended 2026-12-21) |
 | T5 sensitivity (exploratory) | `tables/t5_sensitivity.tex` | `stage4_part3_sensitivity.md` |
 | T6 Static review versus Tool use | `tables/t6_protocols.tex` | Part 3 releases + `stage4_part3_verdicts.md` |
-| TA pre-specified tests | `tables/ta_prespecified_tests.tex`, `tables/ta_screening.tex` | Part 1 / Part 2 reports, the locked Part 3 code re-run on the releases |
+| TA pre-specified tests | `tables/ta_prespecified_tests.tex`, `tables/ta_screening.tex` | Part 1 / Part 2 reports (including the four legitimate-edit contrasts of the first experiment, static review), the locked Part 3 code re-run on the releases |
 | TA fraction of rule gain | `tables/ta_fraction_of_rule_gain.tex` | Part 1 report (H10: detection, Static review + Tool use pooled), `stage4_part3_verdicts.md` (H16: J, Static review) |
+| TA naming variants drawn together (EXPLORATORY) | `tables/ta_variant_check.tex` | `stage4_part3_variant_sensitivity.md`; registered columns asserted equal to `stage4_part3_verdicts.md` |
+| TA answers without a stated detection (DESCRIPTIVE) | `tables/ta_missing_answers.tex` | trial records of the five releases (the trials Table 2 counts); Study 2 asserted equal to `stage4_part3_descriptive.md` section 2 |
 
 - **Assertions.** Each exhibit checks its numbers against the registered verdicts (the locked `harness/prereg_part3.py`
   is re-run and must reproduce every row of `docs/audits/stage4_part3_verdicts.md`) or a committed report, and the
