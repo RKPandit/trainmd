@@ -1,16 +1,20 @@
-"""EXPLORATORY, post hoc: the nine registered Part 3 tests with the two naming variants of a run resampled TOGETHER.
+"""EXPLORATORY, post hoc: the nine registered Part 3 tests with the two naming variants of one
+(mechanism, strength, seed) resampled TOGETHER.
 Written 2026-12-20, AFTER the Part 3 verdicts, at an independent reviewer's suggestion; it re-emits no registered
 verdict and changes none.
 
-Why. Data leakage and metric inflation each have two naming variants (descriptive and neutral keys). For one
-(strength, seed) the two variants are the same training run with different key names, but the registered bootstrap
-(harness/prereg_part3.py) resamples CASE ids, so it treats them as independent cases.
+Why. Data leakage and metric inflation each have two naming variants (descriptive and neutral keys). The two
+variants share the mechanism, the strength and the seed and differ in key names; their recorded metrics are identical
+in 30 of 36 pairs. The 6 pairs of seed 43 differ: in each, the two variants were built on different AMD models (EPYC
+7763 and EPYC 9V74), and image training at seed 43 is not identical across these two models (at seeds 42 and 45 it
+is; LIMITATIONS L46). The registered bootstrap (harness/prereg_part3.py) resamples CASE ids, so it treats the two
+variants as independent cases.
 
 What. For each of the nine registered tests (H13a, H13b, H14 ×3, H15, H16 ×2, H17):
   (a) as registered — computed by the LOCKED code (`part3_verdicts`), and checked against the committed
       docs/audits/stage4_part3_verdicts.md byte-for-byte; and
   (b) with ONE change: within each mechanism, the resampling unit for FAULTY cases is the cluster
-      (mechanism, strength, seed), so both variants of a run are always drawn together (a mechanism with one variant
+      (mechanism, strength, seed), so both variants are always drawn together (a mechanism with one variant
       keeps one case per cluster).
 Everything else is as registered: the locked `Side` counts (a case's repeats stay together), the strata (mechanism;
 control type), case-level draws for controls (`_draw`, imported), the registered eligible mechanisms and
@@ -96,8 +100,8 @@ def assert_structure(found: dict) -> None:
 
 def cluster_strata(fs: dict, keys) -> dict:
     """Faulty strata {mechanism: [case ids]} → {mechanism: [cluster, ...]}, each cluster a sorted list of the stratum's
-    cases from one run, clusters ordered by their first case id. With one case per cluster this is exactly the
-    registered stratum, in the registered order. `keys` maps a case id to its run (a dict, or a callable)."""
+    cases from one (mechanism, strength, seed), clusters ordered by their first case id. With one case per cluster this is exactly the
+    registered stratum, in the registered order. `keys` maps a case id to its cluster key (a dict, or a callable)."""
     key = keys if callable(keys) else keys.__getitem__
     out = {}
     for m, cases in fs.items():
@@ -336,9 +340,12 @@ def render(registered, clustered, new_holm, structure) -> str:
          "the local releases `results_release/stage4_part3_static/` and `results_release/stage4_part3_react/`; do NOT "
          "hand-edit.", "",
          "> **The one change.** The registered bootstrap resamples faulty CASES within each mechanism, so the "
-         "descriptive-key and neutral-key variants of one training run (data leakage, metric inflation) are drawn as "
-         "if independent. Here the faulty resampling unit is the cluster (mechanism, strength, seed): the two variants "
-         "of a run are always drawn together; a mechanism with one variant keeps one case per cluster. Everything else "
+         "descriptive-key and neutral-key variants (data leakage, metric inflation) are drawn as if independent. The two "
+         "variants share the mechanism, the strength and the seed and differ in key names; their recorded metrics are "
+         "identical in 30 of 36 pairs. The 6 pairs of seed 43 differ: in each, the two variants were built on different "
+         "AMD models (EPYC 7763 and EPYC 9V74), and image training at seed 43 is not identical across these two models "
+         "(at seeds 42 and 45 it is; LIMITATIONS L46). Here the faulty resampling unit is the cluster (mechanism, "
+         "strength, seed): the two variants are always drawn together; a mechanism with one variant keeps one case per cluster. Everything else "
          "is as registered: the locked per-case counts (a case's repeats stay together), strata by mechanism and "
          f"control type, case-level draws for controls, the registered eligible mechanisms and configurations (no "
          f"screen re-run), B = {p3.N_BOOT:,}, the registered seeds, 95% percentile intervals, the two-sided bootstrap "
