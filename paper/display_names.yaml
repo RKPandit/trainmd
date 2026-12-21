@@ -74,6 +74,9 @@ measures:             # column and axis labels
   j: "J"
   names_fault: "Correct identification"
   verified_repair: "Verified recovery"
+  share_rule_gain: "Share of the rule's gain from statistics alone"
+  share_rule_gain_lc: "share of the rule's gain from statistics alone"
+  detection_lc: "detection"
   faulty_flagged: "Faulty trials flagged"
   healthy_flagged: "Untouched healthy runs flagged"
   benign_flagged: "Legitimate edits flagged"
@@ -114,13 +117,13 @@ experiments:          # T2 experiments table: column headers
   study1_second: "Study 1, second experiment"
   study2: "Study 2"
 
-fraction_table:       # appendix table: fraction of the rule gain delivered by statistics alone
+fraction_table:       # appendix table: share of the rule's gain delivered by statistics alone
   workload: "Workload"
   protocols: "Protocol(s)"
   configuration: "Configuration"
   measure: "Measure"
   qualified: "Fault types that qualified"
-  fraction: "Fraction [95% CI]"
+  share: "Share [95% CI]"
 
 t4_cells:             # T4 "Verified recovery" cell for the alarms, which are not retrained
   none_proposed: "none proposed"
@@ -153,6 +156,19 @@ variant_check:        # appendix table (EXPLORATORY): naming variants drawn toge
   together: "Naming variants drawn together"
   estimate_ci: "Estimate [95% CI]"
   ci: "95% CI"
+
+names_check:          # appendix table (EXPLORATORY): without the 36 neutral-name image cases
+  registered: "As registered"
+  without: "Without the neutral-name cases"
+  estimate_ci: "Estimate [95% CI]"
+  cases: "Faulty cases (registered → check)"
+
+recovery_strict:      # appendix table (DESCRIPTIVE): verified recovery with and without repairs recovered from text
+  experiment: "Experiment"
+  configuration: "Model configuration"
+  verified: "Verified recovery"
+  structured: "Repair field only"
+  folded: "Repairs recovered from text"
 
 missing:              # appendix table (DESCRIPTIVE): answers without a stated detection
   experiment: "Experiment"
@@ -192,5 +208,6 @@ tex:                  # LaTeX forms used verbatim in the tables (figures use the
   models.luna_none: 'GPT-5.6 Luna, \texttt{none}'
   models.luna_medium: 'GPT-5.6 Luna, \texttt{medium}'
   models.luna_default: 'GPT-5.6 Luna, \texttt{medium}, without strict schemas'
+  names_check.cases: 'Faulty cases (registered $\rightarrow$ check)'
   short.luna_none: '\texttt{none}'
   short.luna_medium: '\texttt{medium}'

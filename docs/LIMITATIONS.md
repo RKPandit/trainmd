@@ -148,7 +148,8 @@ submission (no partial reconstruction, no key scraping; ambiguous or unparseable
 not recovered), and the recovered repair then goes through normal validation. The folding rate and
 the structured-vs-recovered channel split are reported every sweep; a change to the extractor
 requires re-reporting both. The live agent path applies the same recovery and flags it
-(`submission_parse_warning`), so future sweeps self-heal.
+(`submission_parse_warning`), so future sweeps self-heal. *(Added 2026-12-21.)* The paper's verified-recovery rates count repairs recovered from text;
+`paper/tables/ta_recovery_strict.tex` gives the same rates counting only repairs submitted in the repair field.
 
 **L9 — Symptom direction is perfectly confounded with operator identity.** In Sweep 1 every
 positive-symptom case is `data_leakage` and every negative-symptom case is `lr_warmup` or
