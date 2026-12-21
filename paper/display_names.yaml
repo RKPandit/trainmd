@@ -112,6 +112,19 @@ design:               # T2 row labels (t2_design, t2_experiments)
   faulty: "faulty"
   control: "control"
 
+main_comparison:      # main comparison (paper Table 3): GPT-5.6 Luna medium - none, no statistics, Study 2
+  rows:               # two label lines per row; {n} = the number of faulty cases, filled in by the build
+    static_noncrash: ["Static review,", "{n} non-crash cases"]
+    react_silent: ["Tool use, {n} leakage and", "metric-inflation cases"]
+    react_noncrash: ["Tool use, {n} non-crash", "cases (exploratory)"]
+  detection: "Detection"
+  false_alarms: "False alarms"
+  gain_j: "Gain in J"
+  part_det_1: "Part from higher"
+  part_det_2: "detection"
+  part_fa_1: "Part from fewer"
+  part_fa_2: "false alarms"
+
 experiments:          # T2 experiments table: column headers
   study1_first: "Study 1, first experiment"
   study1_second: "Study 1, second experiment"

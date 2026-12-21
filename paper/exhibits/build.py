@@ -22,7 +22,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from paper.exhibits.common import (PAPER, ROOT, Data, Numbers, booktabs, close, count_from_rate, f3, md_row,
-                                   md_tables, name, parse_val, pct, require, same3, scan, tex_ci, tex_num, tex_pct,
+                                   md_tables, name, names, parse_val, pct, require, same3, scan, tex_ci, tex_num, tex_pct,
                                    tex_text, tname, val_str)
 
 from harness import prereg_part3 as p3  # noqa: E402
@@ -529,6 +529,145 @@ def t3(ctx: Ctx) -> None:
             r"\multicolumn{2}{c}{" + tname("measures", "false_alarm") + "}"],
            ["", off, sts, off, sts, "", off, sts]]
     ctx.out["tables/t3_statistics.tex"] = booktabs("lrrrrlrr", hdr, body)
+
+
+def _script(name: str):
+    """Import a committed analysis script from scripts/ (not a package) without copying its code."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"_scripts_{name}", ROOT / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def whole_pct(x: float) -> str:
+    """A rate as a whole percentage, rounded half up ('71%')."""
+    from decimal import ROUND_HALF_UP, Decimal
+    return f"{Decimal(repr(100 * x)).quantize(Decimal(1), rounding=ROUND_HALF_UP)}%"
+
+
+def desc_alarms_by_kind(cond, agent: str, arm: str) -> dict:
+    """{healthy, benign: (alarms, controls)} from section 3a of the descriptive report (benign = both benign forms)."""
+    t = next(t for t in md_tables(DESC_DOC) if t["header"][:4] == ["condition", "agent", "arm", "healthy"])
+    row = next(dict(zip(t["header"], r)) for r in t["rows"] if r[:3] == [DESC_LABEL[cond], agent, arm])
+
+    def kn(cell):
+        k, n = re.match(r"(\d+)/(\d+)", cell).groups()
+        return int(k), int(n)
+    v, a = kn(row["benign, value changed"]), kn(row["benign, key added"])
+    return {"healthy": kn(row["healthy"]), "benign": (v[0] + a[0], v[1] + a[1])}
+
+
+# (row key, protocol, fault set: None = the four non-crash fault types, registered test or None)
+TM_ROWS = [("static_noncrash", p3.STATIC, None, "H13a"), ("react_silent", p3.REACT, SILENT, "H13b"),
+           ("react_noncrash", p3.REACT, None, None)]
+
+
+def tm_main(ctx: Ctx) -> None:
+    """Main comparison (paper Table 3): GPT-5.6 Luna medium - none, no statistics, Study 2. Registered quantities
+    asserted against the verdicts; every value computed by scripts/part3_sensitivity.py (imported) and asserted
+    against docs/audits/stage4_part3_sensitivity.md."""
+    sens = _script("part3_sensitivity")
+    tabs = {t["headings"][-1]: t for t in md_tables(SENS_DOC)}
+    res = ctx.p3res
+    body = []
+    dag = r"$^\dagger$"
+    for key, agent, mechs, test in TM_ROWS:
+        c = sens.cell(ctx.img, agent, list(mechs) if mechs else None, False)
+        label_f = "silent (72)" if mechs else "non-crash (108)"
+        rep = next(r for r in tabs["Static agent" if agent == p3.STATIC else "ReAct agent"]["rows"]
+                   if r[0].startswith(label_f) and r[1] == "all (104)")
+        require(("as registered" in rep[0]) == (test is not None), f"TM {key}: registered marker in {SENS_DOC}")
+        n0 = [x.strip() for x in rep[2].split("/")]
+        n1 = [x.strip() for x in rep[3].split("/")]
+        for (d, fa, j), want, side in ((c["none"], n0, "none"), (c["med"], n1, "medium")):
+            same3(d, want[0], f"TM {key} {side} detection vs {SENS_DOC}")
+            same3(fa, want[1], f"TM {key} {side} false alarms vs {SENS_DOC}")
+            same3(j, want[2], f"TM {key} {side} J vs {SENS_DOC}")
+        gain = c["dJ"]
+        det = c["dDET"]
+        fewer = (-c["dFA"][0], -c["dFA"][2], -c["dFA"][1])     # none - medium: positive = fewer false alarms
+        for got, cell, what in ((gain, rep[4], "gain in J"), (det, rep[5], "part from higher detection")):
+            pt, lo, hi = parse_val(cell)
+            require((f3(got[0]), f3(got[1]), f3(got[2])) == (f3(pt), f3(lo), f3(hi)),
+                    f"TM {key} {what}: computed {got} != {SENS_DOC} {cell}")
+        pt, lo, hi = parse_val(rep[6])
+        require((f3(fewer[0]), f3(fewer[1]), f3(fewer[2])) == (f3(-pt), f3(-hi), f3(-lo)),
+                f"TM {key} part from fewer false alarms: computed {fewer} != -({rep[6]}) in {SENS_DOC}")
+        nf = sum(v for k, v in c["clusters"].items() if k != "controls")
+        require(c["clusters"]["controls"] == 104, f"TM {key}: {c['clusters']['controls']} controls")
+        registered = set()
+        if test:
+            r = res[test]
+            require((f3(r["delta"]), f3(r["lo"]), f3(r["hi"])) == tuple(f3(x) for x in gain),
+                    f"TM {key}: gain in J != registered {test}")
+            cl = r["clause"]
+            comp = fewer if cl["component"] == "FA" else det
+            require((f3(cl["point"]), f3(cl["lo"]), f3(cl["hi"])) == tuple(f3(x) for x in comp),
+                    f"TM {key}: {cl['name']} component != registered {test}")
+            require(sum(v for k, v in r["clusters"].items() if k != "controls") == nf, f"TM {key}: faulty cases")
+            registered = {"gain_j", "part_fewer_false_alarms" if cl["component"] == "FA" else "part_higher_detection"}
+        src_rel = f"results_release/{'stage4_part3_static' if agent == p3.STATIC else 'stage4_part3_react'} (trials)"
+        src = src_rel + "; computed by scripts/part3_sensitivity.py (imported), checked against " + SENS_DOC
+        src_reg = src + " and " + VERDICTS_DOC + f" (registered {test})"
+        b = f"TM.{key}"
+        how0 = (f"GPT-5.6 Luna, no statistics, {nf} faulty cases ("
+                + ("data leakage + metric inflation" if mechs else "the four non-crash fault types")
+                + "), 104 controls; harness/prereg_part3.Side")
+        ctx.num.add(b + ".faulty_cases", nf, str(nf), src, "faulty cases in the comparison (paired strata)")
+        dets, fas = [], []
+        sides = {}
+        for side_key, cond, (d, fa, j) in (("luna_none", p3.LUNA_NONE, c["none"]), ("luna_medium", p3.LUNA_MED, c["med"])):
+            dets.append(ctx.num.add(f"{b}.detection.{side_key}", d, whole_pct(d), src,
+                                    "detection: unweighted mean over fault types of the detection rate on faulty trials, "
+                                    "as a whole percentage; " + how0))
+            s = p3.Side(ctx.img, cond, {agent}, p3.OFF, set(mechs) if mechs else None)
+            sides[side_key] = s
+            ak, an = ctrl_split(counts(s)["c"])["all"]
+            require(an == 104 and f3(ak / an) == f3(fa), f"TM {key} {side_key}: alarms {ak}/{an} vs FA {fa}")
+            require((ak, an) == desc_alarms(cond, agent, "off"), f"TM {key} {side_key}: alarms vs {DESC_DOC} (3a)")
+            ctx.num.add(f"{b}.false_alarms.{side_key}", [ak, an], str(ak), src + " and " + DESC_DOC + " (3a)",
+                        "flagged control trials out of 104 (one trial per control case), no statistics")
+            fas.append(str(ak))
+
+        def two(val, kind):
+            regd = kind in registered
+            k = f"{b}.{kind}"
+            ctx.num.add(k, val[0], f"{f3(val[0])} [{f3(val[1])}, {f3(val[2])}]" + ("†" if regd else ""),
+                        src_reg if regd else src,
+                        {"gain_j": "J(medium) - J(none), J = detection - false-alarm rate",
+                         "part_higher_detection": "detection(medium) - detection(none)",
+                         "part_fewer_false_alarms": "false-alarm rate(none) - false-alarm rate(medium)"}[kind]
+                        + "; paired case bootstrap stratified by fault type and control type, B = 10,000, seed "
+                        + ("20261001 (registered H13a)" if agent == p3.STATIC else "20261002 (registered H13b)")
+                        + ", 95% percentile interval; " + how0
+                        + ("; DAGGER: a registered quantity" if regd else "; EXPLORATORY" if not test else ""))
+            return tex_num(f3(val[0])) + (dag if regd else ""), tex_ci(val[1], val[2])
+        g, dd, ff = two(gain, "gain_j"), two(det, "part_higher_detection"), two(fewer, "part_fewer_false_alarms")
+        arrow = r" $\rightarrow$ "
+        lab = names()["main_comparison"]["rows"][key]
+        l1, l2 = (tex_text(x.format(n=nf)) for x in lab)
+        body.append([l1, arrow.join(x.replace("%", r"\%") for x in dets), arrow.join(fas), g[0], dd[0], ff[0]])
+        body.append([l2, "", "", g[1], dd[1], ff[1]])
+        if key != TM_ROWS[-1][0]:
+            body.append("addlinespace")
+    # false alarms by kind of control (not printed; cited in the caption), from the descriptive report's section 3a
+    for agent in (p3.STATIC, p3.REACT):
+        for side_key, cond in (("luna_none", p3.LUNA_NONE), ("luna_medium", p3.LUNA_MED)):
+            s = p3.Side(ctx.img, cond, {agent}, p3.OFF)
+            cs = ctrl_split(counts(s)["c"])
+            want = desc_alarms_by_kind(cond, agent, "off")
+            for kind in ("healthy", "benign"):
+                require(cs[kind] == want[kind], f"TM false alarms by kind {agent} {side_key} {kind}: {cs[kind]} != {want[kind]}")
+                ctx.num.add(f"TM.false_alarms_by_kind.{agent}.{side_key}.{kind}", list(cs[kind]), frac(*cs[kind]),
+                            f"results_release/stage4_part3_{agent} (trials); checked against {DESC_DOC} (3a)",
+                            "NOT PRINTED (cited in the caption): flagged control trials / control trials of this kind "
+                            "(healthy = untouched healthy runs; benign = legitimate edits, both forms), no statistics")
+    mc = lambda k: tname("main_comparison", k)  # noqa: E731
+    hdr = [["", r"\multicolumn{2}{c}{" + tname("short", "luna_none") + r" $\rightarrow$ " + tname("short", "luna_medium")
+            + "}", mc("gain_j"), mc("part_det_1"), mc("part_fa_1")],
+           ["", mc("detection"), mc("false_alarms"), "", mc("part_det_2"), mc("part_fa_2")]]
+    ctx.out["tables/tm_main_comparison.tex"] = booktabs("@{}lccccc@{}", hdr, body, cmidrules=[r"\cmidrule(lr){2-3}"])
 
 
 def ta_fraction(ctx: Ctx) -> None:
@@ -1217,7 +1356,7 @@ def ta_request_settings(ctx: Ctx) -> None:
 
 
 # ---------------------------------------------------------------------------------------------- driver
-EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, t4, t5, t6, ta, ta_fraction, ta_variant_check, ta_missing_answers,
+EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, tm_main, t4, t5, t6, ta, ta_fraction, ta_variant_check, ta_missing_answers,
             ta_request_settings, ta_names_check, ta_recovery_strict]
 # The request-settings table must print the API model IDs as requested and as returned (author's decision, 2026-12-20):
 # that ONE file is exempt from the model-name pattern only; every other check still applies to it.
