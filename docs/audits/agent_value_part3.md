@@ -86,4 +86,4 @@ Detection / identification by mechanism (point; trials):
 | GPT-5.6 Luna medium · static · stats | 0.99 / 0.99 (72) | 0.94 / 0.94 (36) | 1.00 / 0.97 (36) | 0.99 / 0.94 (72) | 0.97 / 0.97 (36) |
 | GPT-5.6 Luna none · static · stats | 0.99 / 0.67 (72) | 1.00 / 1.00 (36) | 1.00 / 0.64 (36) | 0.92 / 0.62 (72) | 1.00 / 1.00 (36) |
 
-The GPT-5.6 Luna none row was appended on 2026-12-21 (each row's bootstrap has its own fixed seed, so the earlier rows are unchanged).
+The GPT-5.6 Luna none row was appended on 2026-12-20 (each row's bootstrap has its own fixed seed, so the earlier rows are unchanged).
