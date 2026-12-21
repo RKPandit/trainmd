@@ -940,6 +940,10 @@ re-run, no verdict changes).**
    log lines) and 52 for `_neutral`; these were not read for reasons.
    - L43 item 3's rule, re-applied as written by the new script, gives 24 / 5 / 0 / 20 / 0 against L43's printed
      25 / 12 / 0 / 23 / 2 (same denominators). L43's phrase list was not recorded; L43 is left as it is.
+   - *(Added 2026-12-20.)* Without the 36 neutral-name image cases (exploratory, post hoc;
+     `docs/audits/stage4_part3_descriptive_names_sensitivity.md`), 8 of the 9 pre-specified Study 2 tests are still
+     rejected by Holm and both H13 clauses still hold, but H17 is not: ΔJ 0.125 [−0.056, 0.306], p 0.1919, against
+     the registered 0.194 [0.083, 0.306], p 0.0011, so the H17 result depends on the neutral-name cases.
 4. **Recommendation for future builds.** Seeds, case numbers, time stamps and file formatting should not depend on
    the type of case: draw seeds from one pool and case numbers in a shuffled order, build in shuffled order or
    normalise the log clock, write every `config.yaml` with one writer, give variants the workload's own name, and

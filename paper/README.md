@@ -13,7 +13,7 @@ Every table and figure of the paper is built by script; nothing here is hand-edi
 | F1 error components | `figures/f1_error_components.{pdf,json}` | Part 3 releases; checked against `stage4_part3_sensitivity.md` and `stage4_part3_verdicts.md` |
 | F2 grid (descriptive) | `figures/f2_grid.{pdf,json}` | Part 3 releases; checked against the generated Part 3 reports, `stage4_part3_descriptive.md` and the sensitivity report |
 | T3 statistics | `tables/t3_statistics.tex` | Part 3 releases + `stage4_part3_verdicts.md`, `agent_value_part3.md` |
-| T4 agent versus alarm | `tables/t4_agent_vs_alarm.tex` | `agent_value_part1_200.md`, `agent_value_part2_static.md`, `agent_value_part3.md` section (iv) (its GPT-5.6 Luna none row was appended 2026-12-21) |
+| T4 agent versus alarm | `tables/t4_agent_vs_alarm.tex` | `agent_value_part1_200.md`, `agent_value_part2_static.md`, `agent_value_part3.md` section (iv) (its GPT-5.6 Luna none row was appended 2026-12-20) |
 | T5 sensitivity (exploratory) | `tables/t5_sensitivity.tex` | `stage4_part3_sensitivity.md` |
 | T6 Static review versus Tool use | `tables/t6_protocols.tex` | Part 3 releases + `stage4_part3_verdicts.md` |
 | TA pre-specified tests | `tables/ta_prespecified_tests.tex`, `tables/ta_screening.tex` | Part 1 / Part 2 reports (including the four legitimate-edit contrasts of the first experiment, static review), the locked Part 3 code re-run on the releases |

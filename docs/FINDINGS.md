@@ -1036,6 +1036,10 @@ untestable. The verdicts are J-based (detection − false alarms) and do not dep
   gap ≥ 0.3 (0.551); the others were 0.01–0.14.
 - **H17 — the complete static configuration beats the complete ReAct configuration for Sonnet off on the silent
   faults** (ΔJ 0.194).
+  - *Note (2026-12-21; exploratory, post hoc, not a test).* Without the 36 neutral-name image cases, 8 of the 9
+    tests are still rejected by Holm and both H13 clauses hold; H17 is not rejected (ΔJ 0.125 [-0.056, 0.306],
+    p 0.1919). See LIMITATIONS L47 and `docs/audits/stage4_part3_descriptive_names_sensitivity.md`. The verdict
+    is unchanged.
 
 **Descriptive:**
 - The stats arm also raises false alarms on the two naturally out-of-band controls (n = 2 per condition).
