@@ -1059,8 +1059,8 @@ def ta_request_settings(ctx: Ctx) -> None:
         else:
             cell["reasoning"].append(f"effort: {m.get('effort', 'not stored')}; thinking: {m.get('thinking', 'not stored')}")
         strict = tc.get("strict", m.get("strict_tools"))
-        cell["strict"].append("not stored" if strict is None and "strict" not in tc and "strict_tools" not in m
-                              else ("yes" if strict else "no"))
+        cell["strict"].append(tname("request", "not_recorded") if strict is None and "strict" not in tc
+                              and "strict_tools" not in m else ("yes" if strict else "no"))
         cell["temperature"].append("not stored" if "temperature" not in m else
                                    ("null" if m["temperature"] is None else m["temperature"]))
         cell["max_tokens"].append(m.get("max_tokens", "not stored"))
@@ -1090,7 +1090,11 @@ def ta_request_settings(ctx: Ctx) -> None:
 
 
 # ---------------------------------------------------------------------------------------------- driver
-EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, t4, t5, t6, ta, ta_fraction, ta_variant_check, ta_missing_answers]   # ta_request_settings: pending the name-scan decision
+EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, t4, t5, t6, ta, ta_fraction, ta_variant_check, ta_missing_answers,
+            ta_request_settings]
+# The request-settings table must print the API model IDs as requested and as returned (author's decision, 2026-12-20):
+# that ONE file is exempt from the model-name pattern only; every other check still applies to it.
+SCAN_ALSO_ALLOWED = {"tables/ta_request_settings.tex": (r"claude-|gpt-\d",)}
 APPENDIX_FILES = {"tables/ta_prespecified_tests.tex", "tables/ta_screening.tex", "tables/ta_fraction_of_rule_gain.tex",
                   "tables/ta_variant_check.tex", "tables/ta_missing_answers.tex", "tables/ta_request_settings.tex"}
 
@@ -1105,7 +1109,7 @@ def build(data_root: Path) -> dict[str, str]:
         if rel == "numbers.json":
             problems += [p for p in scan(text, rel, appendix=True) if "identifying" in p]
         else:
-            problems += scan(text, rel, appendix=rel in APPENDIX_FILES)
+            problems += scan(text, rel, appendix=rel in APPENDIX_FILES, also_allowed=SCAN_ALSO_ALLOWED.get(rel, ()))
     require(not problems, "forbidden strings in the exhibits:\n  " + "\n  ".join(problems))
     return ctx.out
 

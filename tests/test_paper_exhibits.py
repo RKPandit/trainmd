@@ -81,7 +81,7 @@ def test_names_file_covers_the_required_keys():
     assert n["reference_arms"] == {"off": "No statistics", "stats": "Statistics", "rule": "Statistics and rule"}
     for k, v in {"luna_none": "GPT-5.6 Luna, none", "luna_medium": "GPT-5.6 Luna, medium",
                  "sonnet_off": "Claude Sonnet 5, thinking disabled", "haiku": "Claude Haiku 4.5",
-                 "luna_default": "GPT-5.6 Luna, effort not set"}.items():
+                 "luna_default": "GPT-5.6 Luna, medium, without strict schemas"}.items():
         assert n["models"][k] == v
     assert n["fault_types"]["data_leakage"] == "Data leakage"
     assert n["baselines"]["b2"] == "Configuration diff"
@@ -109,9 +109,11 @@ def test_committed_outputs_carry_no_identifying_or_internal_strings():
     files = sorted(PAPER.glob("tables/*.tex")) + sorted(PAPER.glob("figures/*.json"))
     if not files:
         pytest.skip("exhibits not generated yet")
+    from paper.exhibits.build import SCAN_ALSO_ALLOWED
     for p in files:
         appendix = p.name.startswith("ta_")
-        assert C.scan(p.read_text(), p.name, appendix) == [], p.name
+        allowed = SCAN_ALSO_ALLOWED.get(f"tables/{p.name}", ())
+        assert C.scan(p.read_text(), p.name, appendix, also_allowed=allowed) == [], p.name
     nums = PAPER / "numbers.json"
     assert [x for x in C.scan(nums.read_text(), "numbers.json", True) if "identifying" in x] == []
 
@@ -123,3 +125,14 @@ def test_numbers_json_entries_are_complete():
     d = json.loads(nums.read_text())
     assert d and all(set(v) == {"value", "printed", "source", "how"} and v["source"] and v["how"] for v in d.values())
     assert all(re.match(r"^(T[1-6]|F[12][AB]?|TA)\.", k) for k in d)
+
+
+def test_model_name_exemption_is_one_file_and_one_pattern():
+    from paper.exhibits.build import SCAN_ALSO_ALLOWED
+    assert SCAN_ALSO_ALLOWED == {"tables/ta_request_settings.tex": (r"claude-|gpt-\d",)}
+    allowed = SCAN_ALSO_ALLOWED["tables/ta_request_settings.tex"]
+    assert C.scan("claude-sonnet-5 gpt-5.6-luna", "x", True, also_allowed=allowed) == []
+    # every other pattern still applies to the exempt file
+    assert C.scan("claude-sonnet-5 ReAct Stage 4", "x", True, also_allowed=allowed) != []
+    # no other file is exempt
+    assert C.scan("claude-sonnet-5", "x", True) != []

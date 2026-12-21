@@ -20,6 +20,7 @@ Every table and figure of the paper is built by script; nothing here is hand-edi
 | TA fraction of rule gain | `tables/ta_fraction_of_rule_gain.tex` | Part 1 report (H10: detection, Static review + Tool use pooled), `stage4_part3_verdicts.md` (H16: J, Static review) |
 | TA naming variants drawn together (EXPLORATORY) | `tables/ta_variant_check.tex` | `stage4_part3_variant_sensitivity.md`; registered columns asserted equal to `stage4_part3_verdicts.md` |
 | TA answers without a stated detection (DESCRIPTIVE) | `tables/ta_missing_answers.tex` | trial records of the five releases (the trials Table 2 counts); Study 2 asserted equal to `stage4_part3_descriptive.md` section 2 |
+| TA request settings (DESCRIPTIVE) | `tables/ta_request_settings.tex` | trial records of the five releases (`model`, `tool_config`, `llm_transcript[*].api_model`, `environment.timestamp_utc`); each value with its count if it varies; a strict flag the records do not store prints "not recorded". The only file exempt from the model-name check (`SCAN_ALSO_ALLOWED`), because it must print the API model IDs |
 
 - **Assertions.** Each exhibit checks its numbers against the registered verdicts (the locked `harness/prereg_part3.py`
   is re-run and must reproduce every row of `docs/audits/stage4_part3_verdicts.md`) or a committed report, and the

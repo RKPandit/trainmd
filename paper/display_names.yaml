@@ -23,7 +23,7 @@ models:               # model configurations (model + reasoning setting)
   sonnet_xhigh: "Claude Sonnet 5, thinking xhigh"
   luna_none: "GPT-5.6 Luna, none"
   luna_medium: "GPT-5.6 Luna, medium"
-  luna_default: "GPT-5.6 Luna, effort not set"   # tabular first study: no reasoning setting recorded
+  luna_default: "GPT-5.6 Luna, medium, without strict schemas"   # Study 1 first experiment: effort medium (sent; stored as model.reasoning_effort), tool schemas not strict (L35)
   gpt6_luna_medium: "GPT-6 Luna, medium"          # tabular second experiment, static review only
   gpt6_sol_medium: "GPT-6 Sol, medium"            # tabular second experiment, static review only
 
@@ -174,6 +174,7 @@ request:              # appendix table (DESCRIPTIVE): request settings stored in
   max_tokens: "Maximum output tokens"
   first: "First trial (UTC)"
   last: "Last trial (UTC)"
+  not_recorded: "not recorded"
 
 verdicts:
   CONFIRMING: "Confirmed"
@@ -190,5 +191,6 @@ tex:                  # LaTeX forms used verbatim in the tables (figures use the
   measures.f_j: '$f_J$'
   models.luna_none: 'GPT-5.6 Luna, \texttt{none}'
   models.luna_medium: 'GPT-5.6 Luna, \texttt{medium}'
+  models.luna_default: 'GPT-5.6 Luna, \texttt{medium}, without strict schemas'
   short.luna_none: '\texttt{none}'
   short.luna_medium: '\texttt{medium}'
