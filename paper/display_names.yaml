@@ -23,7 +23,9 @@ models:               # model configurations (model + reasoning setting)
   sonnet_xhigh: "Claude Sonnet 5, thinking xhigh"
   luna_none: "GPT-5.6 Luna, none"
   luna_medium: "GPT-5.6 Luna, medium"
-  luna_default: "GPT-5.6 Luna, effort not set"   # tabular first study: no reasoning setting recorded
+  luna_default: "GPT-5.6 Luna, medium, without strict schemas"   # Study 1 first experiment: effort medium (sent; stored as model.reasoning_effort), tool schemas not strict (L35)
+  gpt6_luna_medium: "GPT-6 Luna, medium"          # tabular second experiment, static review only
+  gpt6_sol_medium: "GPT-6 Sol, medium"            # tabular second experiment, static review only
 
 short:                # short row labels where the model is fixed by the exhibit (T1, F1 panel A)
   luna_none: "none"
@@ -37,12 +39,12 @@ fault_types:          # by fault MECHANISM (key variants of one mechanism are po
   data_leakage: "Data leakage"
   metric_inflation: "Metric inflation"
   label_corruption: "Label corruption"
-  lr_warmup: "Learning-rate warmup"
-  lr_decay_unit: "Learning-rate decay unit"
+  lr_warmup: "Learning-rate fault (rate too high)"
+  lr_decay_unit: "Learning-rate fault (decay per step)"
   shape_mismatch: "Crash"
 
 fault_variants:       # suffix for the renamed-key variant of a fault (where operators are listed separately)
-  neutral: "renamed keys"
+  neutral: "neutral names"
 
 control_types:        # by control operator
   control.healthy.v1: "Untouched healthy run"
@@ -70,34 +72,47 @@ measures:             # column and axis labels
   detection: "Detection"
   false_alarm: "False alarms"
   j: "J"
-  names_fault: "Names the fault"
-  verified_repair: "Verified repair"
+  names_fault: "Correct identification"
+  verified_repair: "Verified recovery"
   faulty_flagged: "Faulty trials flagged"
   healthy_flagged: "Untouched healthy runs flagged"
   benign_flagged: "Legitimate edits flagged"
   all_false_alarms: "All false alarms"
+  mean_detection: "Mean detection"
   gain_j: "Gain in J"
   gain_fewer_false_alarms: "From fewer false alarms"
   gain_more_detected: "From more detected faults"
   difference: "Difference"
   rate: "Rate"
   gain_axis: "Gain, 95% CI"
+  multiple_tests: "Rule for multiple tests"
+  legit_fa_rate: "false-alarm rate on legitimate edits"
+  delta_j: "ΔJ"
+  f_j: "f_J"
   j_axis: "J (descriptive; 95% case-bootstrap intervals)"
 
-design:               # T2 row labels
+design:               # T2 row labels (t2_design, t2_experiments)
   faulty_by_type: "Faulty cases, by fault type"
   faulty_total: "Faulty cases, total"
   healthy: "Untouched healthy runs"
   benign_types: "Legitimate edit types"
-  benign: "Legitimate edit cases"
+  benign: "Legitimate edits"
   cases: "Cases, total"
   configs: "Model configurations"
-  protocols: "Protocols"
-  arms: "Reference arms"
-  repeats: "Repeats per condition"
-  trials: "Trials"
+  configs_lc: "model configurations"
+  arms_lc: "statistics conditions"
+  per_case: "trials per case"
+  workload: "Workload"
+  no_controls: "no controls"
+  no_faulty: "no faulty cases"
+  trials: "Trials included in the analysis"
   faulty: "faulty"
   control: "control"
+
+experiments:          # T2 experiments table: column headers
+  study1_first: "Study 1, first experiment"
+  study1_second: "Study 1, second experiment"
+  study2: "Study 2"
 
 fraction_table:       # appendix table: fraction of the rule gain delivered by statistics alone
   workload: "Workload"
@@ -106,6 +121,10 @@ fraction_table:       # appendix table: fraction of the rule gain delivered by s
   measure: "Measure"
   qualified: "Fault types that qualified"
   fraction: "Fraction [95% CI]"
+
+t4_cells:             # T4 "Verified recovery" cell for the alarms, which are not retrained
+  none_proposed: "none proposed"
+  not_retrained: "not retrained"
 
 fault_sets:
   silent: "Data leakage + metric inflation"
@@ -119,8 +138,46 @@ figure_panels:        # short panel titles (F1)
   f1_a: "Same 72 faulty cases (descriptive)"
   f1_b: "Pre-specified tests"
 
+test_names:           # appendix test table: rows without a hypothesis ID
+  legit: "Legitimate edits"
+
+multiple_tests:       # appendix test table: the pre-specified rule for multiple tests (docs/HYPOTHESES.md)
+  h9: "every qualifying fault type must pass"
+  h10: "Holm over the models tested"
+  legit: "Holm over four tests"
+  h11_h12: "Holm over the testable tests"
+  image: "Holm over nine tests"
+
+variant_check:        # appendix table (EXPLORATORY): naming variants drawn together
+  registered: "As registered"
+  together: "Naming variants drawn together"
+  estimate_ci: "Estimate [95% CI]"
+  ci: "95% CI"
+
+missing:              # appendix table (DESCRIPTIVE): answers without a stated detection
+  experiment: "Experiment"
+  protocol: "Protocol"
+  configuration: "Model configuration"
+  faulty: "Faulty-case trials"
+  control: "Control trials"
+  without: "without a usable answer"
+
+request:              # appendix table (DESCRIPTIVE): request settings stored in the trial records
+  experiment: "Experiment"
+  configuration: "Model configuration"
+  provider: "Provider"
+  requested: "Model requested"
+  returned: "Model returned by the API"
+  reasoning: "Reasoning or thinking setting"
+  strict: "Strict tool schema"
+  temperature: "Temperature"
+  max_tokens: "Maximum output tokens"
+  first: "First trial (UTC)"
+  last: "Last trial (UTC)"
+  not_recorded: "not recorded"
+
 verdicts:
-  CONFIRMING: "Confirming"
+  CONFIRMING: "Confirmed"
   UNTESTABLE: "Untestable"
   INCONCLUSIVE: "Inconclusive"
   "REFUTING (shown small)": "Refuting (shown small)"
@@ -128,7 +185,12 @@ verdicts:
   REFUTING: "Refuting"
 
 tex:                  # LaTeX forms used verbatim in the tables (figures use the plain names above)
+  models.gpt6_luna_medium: 'GPT-6 Luna, \texttt{medium}'
+  models.gpt6_sol_medium: 'GPT-6 Sol, \texttt{medium}'
+  measures.delta_j: '$\Delta J$'
+  measures.f_j: '$f_J$'
   models.luna_none: 'GPT-5.6 Luna, \texttt{none}'
   models.luna_medium: 'GPT-5.6 Luna, \texttt{medium}'
+  models.luna_default: 'GPT-5.6 Luna, \texttt{medium}, without strict schemas'
   short.luna_none: '\texttt{none}'
   short.luna_medium: '\texttt{medium}'

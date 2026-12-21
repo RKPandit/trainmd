@@ -253,7 +253,9 @@ INTERNAL = [r"\bH\d+[a-z]?\b", r"Stage\s*\d", r"Part\s*\d", r"\bB[0-3F]\b", r"Re
 APPENDIX_ALLOWED = [r"\bH\d+[a-z]?\b"]          # the appendix table may keep hypothesis IDs
 
 
-def scan(text: str, where: str, appendix: bool) -> list[str]:
+def scan(text: str, where: str, appendix: bool, also_allowed: tuple[str, ...] = ()) -> list[str]:
+    """Problems in one exhibit file. `also_allowed` names INTERNAL patterns this one file may contain (exact pattern
+    strings; build.SCAN_ALSO_ALLOWED keeps the per-file list). The identifying-string check is never skipped."""
     problems = []
     low = text.lower()
     for s in identifying_strings():
@@ -261,7 +263,7 @@ def scan(text: str, where: str, appendix: bool) -> list[str]:
             problems.append(f"{where}: contains an identifying string (author / repository / home path)")
             break
     for pat in INTERNAL:
-        if appendix and pat in APPENDIX_ALLOWED:
+        if (appendix and pat in APPENDIX_ALLOWED) or pat in also_allowed:
             continue
         if re.search(pat, text):
             problems.append(f"{where}: internal name matching /{pat}/")

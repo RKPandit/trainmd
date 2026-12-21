@@ -10,7 +10,8 @@ fault subsets, each with all 104 controls (20 healthy + 84 benign):
         Sonnet 5 thinking off and GPT-5.6 Luna medium beside it;
   (iv)  all 126 faults again, in the full agent-value layout (identification and verified repair included), with the
         STATIC stats-arm rows of the same three conditions — the image block of the paper's agent-versus-alarm table.
-        Added 2026-12-19; (i)–(iii) are unchanged.
+        Added 2026-12-19; (i)–(iii) are unchanged. On 2026-12-20 a GPT-5.6 Luna none row was appended to (iv) only;
+        every earlier line of the report is unchanged.
 
 Every statistic is `scripts/agent_value_table.summarize`, unchanged (the definitions of the existing agent-value
 reports): detection = unweighted mean over mechanisms of the end-to-end detection rate on faulty cases; false
@@ -47,6 +48,7 @@ SUBSETS = [("(i) all 126 faults + 104 controls", lambda m: True),
            ("(ii) 108 non-crash faults + 104 controls", lambda m: m not in p3.CRASH_MECHANISMS),
            ("(iii) 72 leakage + metric-inflation faults + 104 controls", lambda m: m in p3.SILENT_MECHANISMS)]
 AGENT_CONDITIONS = (p3.HAIKU, p3.SONNET_OFF, p3.LUNA_MED)
+IV_CONDITIONS = AGENT_CONDITIONS + (p3.LUNA_NONE,)     # (iv) only: Luna none appended 2026-12-20
 EXPECT = {"cases": 230, "faulty": 126, "noncrash": 108, "silent": 72, "controls": 104, "healthy": 20, "benign": 84}
 
 
@@ -77,7 +79,7 @@ def _section_iv(base, agents) -> list[str]:
     """(iv): all 126 faults + 104 controls in agent_value_table's full layout — the baselines, then the STATIC stats-arm
     rows (identification = the stored frozen-scorer verdict; baselines are scored live by the same scorer)."""
     rows = [(label, avt.summarize(base[key], verified_repair=False)) for label, key in BASELINES]
-    for cond in AGENT_CONDITIONS:
+    for cond in IV_CONDITIONS:
         recs = [r for r in agents if r["_agent"] == p3.STATIC and r["_anchor"] == p3.STATS and p3._matches(r, cond)]
         rows.append((f"{p3.CONDITION_NAMES[cond]} · static · stats", avt.summarize(recs)))
     mechs = sorted({m for _, s in rows for m in s["per_mech"]})
@@ -92,6 +94,8 @@ def _section_iv(base, agents) -> list[str]:
         L.append(f"| {name} | " + " | ".join(
             f"{s['per_mech'][m][0]:.2f} / {s['per_mech'][m][1]:.2f} ({s['per_mech'][m][2]})" if m in s["per_mech"]
             else "—" for m in mechs) + " |")
+    L += ["", "The GPT-5.6 Luna none row was appended on 2026-12-20 (each row's bootstrap has its own fixed seed, so the "
+          "earlier rows are unchanged)."]
     return L + [""]
 
 

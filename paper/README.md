@@ -8,15 +8,19 @@ Every table and figure of the paper is built by script; nothing here is hand-edi
 | exhibit | file | built from |
 |---|---|---|
 | T1 opening example | `tables/t1_opening_example.tex` | `results_release/stage4_part2`; checked against the Part 2 report's H11 table and `agent_value_part2_static.md` |
-| T2 design | `tables/t2_design.tex` | release `cases/*.json`, `*_plan.yaml` and trial records |
+| T2 design (case counts) | `tables/t2_design.tex` | release `cases/*.json` |
+| T2 experiments | `tables/t2_experiments.tex` | release `*_plan.yaml` cells and trial records, per experiment (exploratory trials excluded; their count is in `numbers.json`) |
 | F1 error components | `figures/f1_error_components.{pdf,json}` | Part 3 releases; checked against `stage4_part3_sensitivity.md` and `stage4_part3_verdicts.md` |
 | F2 grid (descriptive) | `figures/f2_grid.{pdf,json}` | Part 3 releases; checked against the generated Part 3 reports, `stage4_part3_descriptive.md` and the sensitivity report |
 | T3 statistics | `tables/t3_statistics.tex` | Part 3 releases + `stage4_part3_verdicts.md`, `agent_value_part3.md` |
-| T4 agent versus alarm | `tables/t4_agent_vs_alarm.tex` | `agent_value_part1_200.md`, `agent_value_part2_static.md`, `agent_value_part3.md` section (iv) |
+| T4 agent versus alarm | `tables/t4_agent_vs_alarm.tex` | `agent_value_part1_200.md`, `agent_value_part2_static.md`, `agent_value_part3.md` section (iv) (its GPT-5.6 Luna none row was appended 2026-12-21) |
 | T5 sensitivity (exploratory) | `tables/t5_sensitivity.tex` | `stage4_part3_sensitivity.md` |
 | T6 Static review versus Tool use | `tables/t6_protocols.tex` | Part 3 releases + `stage4_part3_verdicts.md` |
-| TA pre-specified tests | `tables/ta_prespecified_tests.tex`, `tables/ta_screening.tex` | Part 1 / Part 2 reports, the locked Part 3 code re-run on the releases |
+| TA pre-specified tests | `tables/ta_prespecified_tests.tex`, `tables/ta_screening.tex` | Part 1 / Part 2 reports (including the four legitimate-edit contrasts of the first experiment, static review), the locked Part 3 code re-run on the releases |
 | TA fraction of rule gain | `tables/ta_fraction_of_rule_gain.tex` | Part 1 report (H10: detection, Static review + Tool use pooled), `stage4_part3_verdicts.md` (H16: J, Static review) |
+| TA naming variants drawn together (EXPLORATORY) | `tables/ta_variant_check.tex` | `stage4_part3_variant_sensitivity.md`; registered columns asserted equal to `stage4_part3_verdicts.md` |
+| TA answers without a stated detection (DESCRIPTIVE) | `tables/ta_missing_answers.tex` | trial records of the five releases (the trials Table 2 counts); Study 2 asserted equal to `stage4_part3_descriptive.md` section 2 |
+| TA request settings (DESCRIPTIVE) | `tables/ta_request_settings.tex` | trial records of the five releases (`model`, `tool_config`, `llm_transcript[*].api_model`, `environment.timestamp_utc`); each value with its count if it varies; a strict flag the records do not store prints "not recorded". The only file exempt from the model-name check (`SCAN_ALSO_ALLOWED`), because it must print the API model IDs |
 
 - **Assertions.** Each exhibit checks its numbers against the registered verdicts (the locked `harness/prereg_part3.py`
   is re-run and must reproduce every row of `docs/audits/stage4_part3_verdicts.md`) or a committed report, and the
@@ -35,7 +39,11 @@ Every table and figure of the paper is built by script; nothing here is hand-edi
 
 ## Number formats
 
-Detection, "names the fault" and "verified repair" print as percentages with one decimal; false alarms as counts
+Detection, "Correct identification" and "Verified recovery" print as percentages with one decimal; false alarms as counts
 k/n; J and gains as three-decimal values. A count in T3 or T4 that comes from a committed report is recovered from
 its printed three-decimal rate and the number of control trials, and the build stops unless exactly one count
-prints as that rate. T1's J values are not printed but are kept in `numbers.json` for the text.
+prints as that rate. In T4 a dagger marks a J interval that the source report marks († or ‡): J = 1.000 with a degenerate bootstrap,
+so the interval comes from the exact limits of its parts (the reason is in `numbers.json`). The alarms are not
+retrained, so their "Verified recovery" cell reads "none proposed" (range alarms) or "not retrained" (configuration
+diff). T1's mean detection is the unweighted mean of the detection rate over the four non-crash fault types; its J
+is that mean minus the false-alarm rate over the 92 controls.

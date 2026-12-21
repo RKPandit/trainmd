@@ -384,7 +384,7 @@
   ]
  },
  "T1.luna_medium.J": {
-  "how": "NOT PRINTED in T1 (kept for the text): J = DET - FA; DET = unweighted mean over the 4 non-crash fault types of the detection rate; FA = share of the 92 control trials flagged (harness/prereg_part3.Side)",
+  "how": "J = DET - FA; DET = unweighted mean over the 4 non-crash fault types of the detection rate; FA = share of the 92 control trials flagged (harness/prereg_part3.Side)",
   "printed": "0.878",
   "source": "results_release/stage4_part2 (trials); checked against docs/audits/sweep_stage4_part2_generated.md (H11 table) and docs/audits/agent_value_part2_static.md",
   "value": 0.878472
@@ -413,8 +413,14 @@
   "source": "results_release/stage4_part2 (trials)",
   "value": 0
  },
+ "T1.luna_medium.mean_detection": {
+  "how": "unweighted mean over the 4 non-crash fault types of the detection rate on faulty trials (harness/prereg_part3.Side), as a percentage",
+  "printed": "87.8%",
+  "source": "results_release/stage4_part2 (trials); checked against docs/audits/sweep_stage4_part2_generated.md (H11 table)",
+  "value": 0.878472
+ },
  "T1.luna_none.J": {
-  "how": "NOT PRINTED in T1 (kept for the text): J = DET - FA; DET = unweighted mean over the 4 non-crash fault types of the detection rate; FA = share of the 92 control trials flagged (harness/prereg_part3.Side)",
+  "how": "J = DET - FA; DET = unweighted mean over the 4 non-crash fault types of the detection rate; FA = share of the 92 control trials flagged (harness/prereg_part3.Side)",
   "printed": "0.080",
   "source": "results_release/stage4_part2 (trials); checked against docs/audits/sweep_stage4_part2_generated.md (H11 table) and docs/audits/agent_value_part2_static.md",
   "value": 0.080012
@@ -443,206 +449,289 @@
   "source": "results_release/stage4_part2 (trials)",
   "value": 18
  },
+ "T1.luna_none.mean_detection": {
+  "how": "unweighted mean over the 4 non-crash fault types of the detection rate on faulty trials (harness/prereg_part3.Side), as a percentage",
+  "printed": "99.3%",
+  "source": "results_release/stage4_part2 (trials); checked against docs/audits/sweep_stage4_part2_generated.md (H11 table)",
+  "value": 0.993056
+ },
+ "T2.experiments.study1.trials_total": {
+  "how": "NOT PRINTED: Study 1 trials included in the analysis, both experiments",
+  "printed": "9,120",
+  "source": "results_release/{stage4_part1} (*_plan.yaml cells, trials) + results_release/{stage4_part2,stage4_part2_react} (*_plan.yaml cells, trials)",
+  "value": 9120
+ },
+ "T2.experiments.study1_first.configs": {
+  "how": "count of distinct model configurations (model + reasoning setting) in the sweep plans, both protocols, exploratory cells excluded",
+  "printed": "2",
+  "source": "results_release/{stage4_part1} (*_plan.yaml cells, trials)",
+  "value": 2
+ },
+ "T2.experiments.study1_first.exploratory_excluded": {
+  "how": "NOT PRINTED: exploratory trial records excluded from every analysis (Study 1 first experiment: tool-use trials with the reasoning not passed back)",
+  "printed": "72",
+  "source": "results_release/{stage4_part1} (*_plan.yaml cells, trials)",
+  "value": 72
+ },
+ "T2.experiments.study1_first.react.configs": {
+  "how": "count of distinct model configurations run in the tool-use protocol",
+  "printed": "2",
+  "source": "results_release/{stage4_part1} (*_plan.yaml cells, trials)",
+  "value": 2
+ },
+ "T2.experiments.study1_first.react.trials_per_case.faulty": {
+  "how": "trials per case per model configuration and statistics condition, from the sweep plans' cells",
+  "printed": "2",
+  "source": "results_release/{stage4_part1} (*_plan.yaml cells, trials)",
+  "value": [
+   2
+  ]
+ },
+ "T2.experiments.study1_first.static.trials_per_case.control": {
+  "how": "trials per case per model configuration and statistics condition, from the sweep plans' cells",
+  "printed": "1",
+  "source": "results_release/{stage4_part1} (*_plan.yaml cells, trials)",
+  "value": [
+   1
+  ]
+ },
+ "T2.experiments.study1_first.static.trials_per_case.faulty": {
+  "how": "trials per case per model configuration and statistics condition, from the sweep plans' cells",
+  "printed": "2",
+  "source": "results_release/{stage4_part1} (*_plan.yaml cells, trials)",
+  "value": [
+   2
+  ]
+ },
+ "T2.experiments.study1_first.trials": {
+  "how": "count of trial records included in the analysis (exploratory trials excluded); equals the planned cells minus the exploratory ones",
+  "printed": "3,144",
+  "source": "results_release/{stage4_part1} (*_plan.yaml cells, trials)",
+  "value": 3144
+ },
+ "T2.experiments.study1_second.configs": {
+  "how": "count of distinct model configurations (model + reasoning setting) in the sweep plans, both protocols, exploratory cells excluded",
+  "printed": "6",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (*_plan.yaml cells, trials)",
+  "value": 6
+ },
+ "T2.experiments.study1_second.exploratory_excluded": {
+  "how": "NOT PRINTED: exploratory trial records excluded from every analysis (Study 1 first experiment: tool-use trials with the reasoning not passed back)",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (*_plan.yaml cells, trials)",
+  "value": 0
+ },
+ "T2.experiments.study1_second.react.configs": {
+  "how": "count of distinct model configurations run in the tool-use protocol",
+  "printed": "4",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (*_plan.yaml cells, trials)",
+  "value": 4
+ },
+ "T2.experiments.study1_second.react.trials_per_case.faulty": {
+  "how": "trials per case per model configuration and statistics condition, from the sweep plans' cells",
+  "printed": "1",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (*_plan.yaml cells, trials)",
+  "value": [
+   1
+  ]
+ },
+ "T2.experiments.study1_second.static.trials_per_case.control": {
+  "how": "trials per case per model configuration and statistics condition, from the sweep plans' cells",
+  "printed": "1",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (*_plan.yaml cells, trials)",
+  "value": [
+   1
+  ]
+ },
+ "T2.experiments.study1_second.static.trials_per_case.faulty": {
+  "how": "trials per case per model configuration and statistics condition, from the sweep plans' cells",
+  "printed": "2",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (*_plan.yaml cells, trials)",
+  "value": [
+   2
+  ]
+ },
+ "T2.experiments.study1_second.trials": {
+  "how": "count of trial records included in the analysis (exploratory trials excluded); equals the planned cells minus the exploratory ones",
+  "printed": "5,976",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (*_plan.yaml cells, trials)",
+  "value": 5976
+ },
+ "T2.experiments.study2.configs": {
+  "how": "count of distinct model configurations (model + reasoning setting) in the sweep plans, both protocols, exploratory cells excluded",
+  "printed": "4",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (*_plan.yaml cells, trials)",
+  "value": 4
+ },
+ "T2.experiments.study2.exploratory_excluded": {
+  "how": "NOT PRINTED: exploratory trial records excluded from every analysis (Study 1 first experiment: tool-use trials with the reasoning not passed back)",
+  "printed": "0",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (*_plan.yaml cells, trials)",
+  "value": 0
+ },
+ "T2.experiments.study2.react.configs": {
+  "how": "count of distinct model configurations run in the tool-use protocol",
+  "printed": "4",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (*_plan.yaml cells, trials)",
+  "value": 4
+ },
+ "T2.experiments.study2.react.trials_per_case.control": {
+  "how": "trials per case per model configuration and statistics condition, from the sweep plans' cells",
+  "printed": "1",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (*_plan.yaml cells, trials)",
+  "value": [
+   1
+  ]
+ },
+ "T2.experiments.study2.react.trials_per_case.faulty": {
+  "how": "trials per case per model configuration and statistics condition, from the sweep plans' cells",
+  "printed": "1",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (*_plan.yaml cells, trials)",
+  "value": [
+   1
+  ]
+ },
+ "T2.experiments.study2.static.trials_per_case.control": {
+  "how": "trials per case per model configuration and statistics condition, from the sweep plans' cells",
+  "printed": "1",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (*_plan.yaml cells, trials)",
+  "value": [
+   1
+  ]
+ },
+ "T2.experiments.study2.static.trials_per_case.faulty": {
+  "how": "trials per case per model configuration and statistics condition, from the sweep plans' cells",
+  "printed": "2",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (*_plan.yaml cells, trials)",
+  "value": [
+   2
+  ]
+ },
+ "T2.experiments.study2.trials": {
+  "how": "count of trial records included in the analysis (exploratory trials excluded); equals the planned cells minus the exploratory ones",
+  "printed": "6,112",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (*_plan.yaml cells, trials)",
+  "value": 6112
+ },
  "T2.image_fmnist.benign": {
   "how": "count of legitimate-edit control cases",
   "printed": "84",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)",
   "value": 84
  },
  "T2.image_fmnist.benign_types": {
   "how": "count of distinct legitimate-edit control types",
   "printed": "7",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)",
   "value": 7
  },
  "T2.image_fmnist.cases": {
   "how": "count of all cases",
   "printed": "230",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)",
   "value": 230
- },
- "T2.image_fmnist.configs": {
-  "how": "count of distinct model configurations (model + reasoning setting) in the sweep plans",
-  "printed": "4",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": 4
  },
  "T2.image_fmnist.faulty.data_leakage": {
   "how": "count of built cases of this fault type (key variants pooled), from the release's cases/*.json",
   "printed": "36",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)",
   "value": 36
  },
  "T2.image_fmnist.faulty.label_corruption": {
   "how": "count of built cases of this fault type (key variants pooled), from the release's cases/*.json",
   "printed": "18",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)",
   "value": 18
  },
  "T2.image_fmnist.faulty.lr_decay_unit": {
   "how": "count of built cases of this fault type (key variants pooled), from the release's cases/*.json",
   "printed": "18",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)",
   "value": 18
  },
  "T2.image_fmnist.faulty.metric_inflation": {
   "how": "count of built cases of this fault type (key variants pooled), from the release's cases/*.json",
   "printed": "36",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)",
   "value": 36
  },
  "T2.image_fmnist.faulty.shape_mismatch": {
   "how": "count of built cases of this fault type (key variants pooled), from the release's cases/*.json",
   "printed": "18",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)",
   "value": 18
  },
  "T2.image_fmnist.faulty_total": {
   "how": "count of faulty cases",
   "printed": "126",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)",
   "value": 126
  },
  "T2.image_fmnist.healthy": {
   "how": "count of untouched healthy control cases",
   "printed": "20",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json)",
   "value": 20
- },
- "T2.image_fmnist.repeats.react.control": {
-  "how": "trials per case per model configuration and arm, from the sweep plans' cells",
-  "printed": "1",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": [
-   1
-  ]
- },
- "T2.image_fmnist.repeats.react.faulty": {
-  "how": "trials per case per model configuration and arm, from the sweep plans' cells",
-  "printed": "1",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": [
-   1
-  ]
- },
- "T2.image_fmnist.repeats.static.control": {
-  "how": "trials per case per model configuration and arm, from the sweep plans' cells",
-  "printed": "1",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": [
-   1
-  ]
- },
- "T2.image_fmnist.repeats.static.faulty": {
-  "how": "trials per case per model configuration and arm, from the sweep plans' cells",
-  "printed": "2",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": [
-   2
-  ]
- },
- "T2.image_fmnist.trials": {
-  "how": "count of confirmatory trial records (exploratory arm excluded); equals the planned cells minus the exploratory ones",
-  "printed": "6,112",
-  "source": "results_release/{stage4_part3_static,stage4_part3_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": 6112
  },
  "T2.tabular_adult.benign": {
   "how": "count of legitimate-edit control cases",
   "printed": "72",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
   "value": 72
  },
  "T2.tabular_adult.benign_types": {
   "how": "count of distinct legitimate-edit control types",
   "printed": "6",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
   "value": 6
  },
  "T2.tabular_adult.cases": {
   "how": "count of all cases",
   "printed": "200",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
   "value": 200
- },
- "T2.tabular_adult.configs": {
-  "how": "count of distinct model configurations (model + reasoning setting) in the sweep plans",
-  "printed": "8",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": 8
  },
  "T2.tabular_adult.faulty.data_leakage": {
   "how": "count of built cases of this fault type (key variants pooled), from the release's cases/*.json",
   "printed": "36",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
   "value": 36
  },
  "T2.tabular_adult.faulty.label_corruption": {
   "how": "count of built cases of this fault type (key variants pooled), from the release's cases/*.json",
   "printed": "18",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
   "value": 18
  },
  "T2.tabular_adult.faulty.lr_warmup": {
   "how": "count of built cases of this fault type (key variants pooled), from the release's cases/*.json",
   "printed": "18",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
   "value": 18
  },
  "T2.tabular_adult.faulty.metric_inflation": {
   "how": "count of built cases of this fault type (key variants pooled), from the release's cases/*.json",
   "printed": "18",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
   "value": 18
  },
  "T2.tabular_adult.faulty.shape_mismatch": {
   "how": "count of built cases of this fault type (key variants pooled), from the release's cases/*.json",
   "printed": "18",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
   "value": 18
  },
  "T2.tabular_adult.faulty_total": {
   "how": "count of faulty cases",
   "printed": "108",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
   "value": 108
  },
  "T2.tabular_adult.healthy": {
   "how": "count of untouched healthy control cases",
   "printed": "20",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
+  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json)",
   "value": 20
- },
- "T2.tabular_adult.repeats.react.faulty": {
-  "how": "trials per case per model configuration and arm, from the sweep plans' cells",
-  "printed": "1--2",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": [
-   1,
-   2
-  ]
- },
- "T2.tabular_adult.repeats.static.control": {
-  "how": "trials per case per model configuration and arm, from the sweep plans' cells",
-  "printed": "1",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": [
-   1
-  ]
- },
- "T2.tabular_adult.repeats.static.faulty": {
-  "how": "trials per case per model configuration and arm, from the sweep plans' cells",
-  "printed": "2",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": [
-   2
-  ]
- },
- "T2.tabular_adult.trials": {
-  "how": "count of confirmatory trial records (exploratory arm excluded); equals the planned cells minus the exploratory ones",
-  "printed": "9,120",
-  "source": "results_release/{stage4_part1,stage4_part2,stage4_part2_react} (cases/*.json, *_plan.yaml, trials)",
-  "value": 9120
  },
  "T3.haiku.J_off": {
   "how": "J = DET - FA, no statistics; Tool use, 72 leakage + metric-inflation faults, 104 controls (harness/prereg_part3.Side)",
@@ -840,8 +929,8 @@
   "value": 0.0
  },
  "T4.image_fmnist.b01.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "none proposed",
   "source": "docs/audits/agent_value_part3.md",
   "value": null
  },
@@ -870,8 +959,8 @@
   "value": 0.0
  },
  "T4.image_fmnist.b1.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "none proposed",
   "source": "docs/audits/agent_value_part3.md",
   "value": null
  },
@@ -900,8 +989,8 @@
   "value": 0.2
  },
  "T4.image_fmnist.b2.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "not retrained",
   "source": "docs/audits/agent_value_part3.md",
   "value": null
  },
@@ -965,6 +1054,36 @@
   "source": "docs/audits/agent_value_part3.md",
   "value": 0.978
  },
+ "T4.image_fmnist.luna_none.detection": {
+  "how": "from the committed report, row 'GPT-5.6 Luna none · static · stats', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "98.1%",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 0.981
+ },
+ "T4.image_fmnist.luna_none.false_alarm": {
+  "how": "from the committed report, row 'GPT-5.6 Luna none · static · stats', column 'false alarms (all 104 controls)'; the 3-decimal rate x 104 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "30/104",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 30
+ },
+ "T4.image_fmnist.luna_none.j": {
+  "how": "from the committed report, row 'GPT-5.6 Luna none · static · stats', column 'J = detection − false alarms' (with its 95% interval)",
+  "printed": "0.692 [0.603, 0.779]",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 0.692
+ },
+ "T4.image_fmnist.luna_none.names_fault": {
+  "how": "from the committed report, row 'GPT-5.6 Luna none · static · stats', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "78.6%",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 0.786
+ },
+ "T4.image_fmnist.luna_none.verified_repair": {
+  "how": "from the committed report, row 'GPT-5.6 Luna none · static · stats', column 'repair: verified recovery'; shown as a percentage",
+  "printed": "89.7%",
+  "source": "docs/audits/agent_value_part3.md",
+  "value": 0.897
+ },
  "T4.image_fmnist.sonnet_off.detection": {
   "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'detection (faulty, by mechanism)'; shown as a percentage",
   "printed": "100.0%",
@@ -978,8 +1097,8 @@
   "value": 0
  },
  "T4.image_fmnist.sonnet_off.j": {
-  "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'J = detection − false alarms' (with its 95% interval)",
-  "printed": "1.000 [0.936, 1.000]",
+  "how": "from the committed report, row 'Sonnet 5 thinking off · static · stats', column 'J = detection − false alarms' (with its 95% interval); DAGGER printed: the source marks this interval ('‡'): every faulty trial was detected and no control was flagged, so every bootstrap resample gives J = 1.000 and the case bootstrap is degenerate; the interval is instead detection's exact Clopper-Pearson limits minus the false-alarm rate's (scripts/agent_value_table.summarize)",
+  "printed": "1.000 [0.936, 1.000]†",
   "source": "docs/audits/agent_value_part3.md",
   "value": 1.0
  },
@@ -1020,8 +1139,8 @@
   "value": 0.0
  },
  "T4.tabular_adult.b01.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "none proposed",
   "source": "docs/audits/agent_value_part1_200.md",
   "value": null
  },
@@ -1050,8 +1169,8 @@
   "value": 0.0
  },
  "T4.tabular_adult.b1.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "none proposed",
   "source": "docs/audits/agent_value_part1_200.md",
   "value": null
  },
@@ -1080,8 +1199,8 @@
   "value": 0.8
  },
  "T4.tabular_adult.b2.verified_repair": {
-  "how": "baselines are not trained, so repair is not verified",
-  "printed": "--",
+  "how": "baselines are not trained, so repair is not verified: the range alarms propose no repair; the configuration diff names a change but nothing is retrained",
+  "printed": "not retrained",
   "source": "docs/audits/agent_value_part1_200.md",
   "value": null
  },
@@ -1128,8 +1247,8 @@
   "value": 0
  },
  "T4.tabular_adult.luna_medium.j": {
-  "how": "from the committed report, row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval)",
-  "printed": "1.000 [0.927, 1.000]",
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=medium, strict) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval); DAGGER printed: the source marks this interval ('‡'): every faulty trial was detected and no control was flagged, so every bootstrap resample gives J = 1.000 and the case bootstrap is degenerate; the interval is instead detection's exact Clopper-Pearson limits minus the false-alarm rate's (scripts/agent_value_table.summarize)",
+  "printed": "1.000 [0.927, 1.000]†",
   "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
@@ -1145,6 +1264,36 @@
   "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
+ "T4.tabular_adult.luna_none.detection": {
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=none, strict) · static · stats.v2', column 'detection (faulty, by mechanism)'; shown as a percentage",
+  "printed": "98.6%",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 0.986
+ },
+ "T4.tabular_adult.luna_none.false_alarm": {
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=none, strict) · static · stats.v2', column 'false alarms (all 92 controls)'; the 3-decimal rate x 92 control trials (one per control case; the unique count that prints as that rate)",
+  "printed": "70/92",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 70
+ },
+ "T4.tabular_adult.luna_none.j": {
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=none, strict) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval)",
+  "printed": "0.225 [0.140, 0.318]",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 0.225
+ },
+ "T4.tabular_adult.luna_none.names_fault": {
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=none, strict) · static · stats.v2', column 'identification (by mechanism)'; shown as a percentage",
+  "printed": "89.4%",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 0.894
+ },
+ "T4.tabular_adult.luna_none.verified_repair": {
+  "how": "from the committed report, row 'gpt-5.6-luna (effort=none, strict) · static · stats.v2', column 'repair: verified recovery'; shown as a percentage",
+  "printed": "94.2%",
+  "source": "docs/audits/agent_value_part2_static.md",
+  "value": 0.942
+ },
  "T4.tabular_adult.sonnet_off.detection": {
   "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'detection (faulty, by mechanism)'; shown as a percentage",
   "printed": "100.0%",
@@ -1158,8 +1307,8 @@
   "value": 0
  },
  "T4.tabular_adult.sonnet_off.j": {
-  "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval)",
-  "printed": "1.000 [0.927, 1.000]",
+  "how": "from the committed report, row 'claude-sonnet-5 (thinking=disabled) · static · stats.v2', column 'J = detection − false alarms' (with its 95% interval); DAGGER printed: the source marks this interval ('‡'): every faulty trial was detected and no control was flagged, so every bootstrap resample gives J = 1.000 and the case bootstrap is degenerate; the interval is instead detection's exact Clopper-Pearson limits minus the false-alarm rate's (scripts/agent_value_table.summarize)",
+  "printed": "1.000 [0.927, 1.000]†",
   "source": "docs/audits/agent_value_part2_static.md",
   "value": 1.0
  },
@@ -1414,6 +1563,1386 @@
    0.869,
    0.947
   ]
+ },
+ "TA.legit.anthropic.rule": {
+  "how": "registered contrast: false-alarm rate on the 72 legitimate edits, rule - off, static review, paired by case; Newcombe 95% interval",
+  "printed": "0.097 [0.005, 0.196]",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (Benign controls - paired arm contrast)",
+  "value": 0.097
+ },
+ "TA.legit.anthropic.stats": {
+  "how": "registered contrast: false-alarm rate on the 72 legitimate edits, stats - off, static review, paired by case; Newcombe 95% interval",
+  "printed": "-0.028 [-0.096, 0.027]",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (Benign controls - paired arm contrast)",
+  "value": -0.028
+ },
+ "TA.legit.openai.rule": {
+  "how": "registered contrast: false-alarm rate on the 72 legitimate edits, rule - off, static review, paired by case; Newcombe 95% interval",
+  "printed": "0.042 [-0.016, 0.115]",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (Benign controls - paired arm contrast)",
+  "value": 0.042
+ },
+ "TA.legit.openai.stats": {
+  "how": "registered contrast: false-alarm rate on the 72 legitimate edits, stats - off, static review, paired by case; Newcombe 95% interval",
+  "printed": "0.000 [-0.051, 0.051]",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (Benign controls - paired arm contrast)",
+  "value": 0.0
+ },
+ "TA.missing.study1_first.react.haiku.faulty": {
+  "how": "faulty-case trials",
+  "printed": "648",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 648
+ },
+ "TA.missing.study1_first.react.haiku.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "15",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 15
+ },
+ "TA.missing.study1_first.react.luna_default.faulty": {
+  "how": "faulty-case trials",
+  "printed": "648",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 648
+ },
+ "TA.missing.study1_first.react.luna_default.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "43",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 43
+ },
+ "TA.missing.study1_first.static.haiku.control": {
+  "how": "control trials",
+  "printed": "276",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 276
+ },
+ "TA.missing.study1_first.static.haiku.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_first.static.haiku.faulty": {
+  "how": "faulty-case trials",
+  "printed": "648",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 648
+ },
+ "TA.missing.study1_first.static.haiku.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_first.static.luna_default.control": {
+  "how": "control trials",
+  "printed": "276",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 276
+ },
+ "TA.missing.study1_first.static.luna_default.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "1",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 1
+ },
+ "TA.missing.study1_first.static.luna_default.faulty": {
+  "how": "faulty-case trials",
+  "printed": "648",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 648
+ },
+ "TA.missing.study1_first.static.luna_default.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "75",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": 75
+ },
+ "TA.missing.study1_second.react.luna_medium.faulty": {
+  "how": "faulty-case trials",
+  "printed": "108",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 108
+ },
+ "TA.missing.study1_second.react.luna_medium.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "6",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 6
+ },
+ "TA.missing.study1_second.react.luna_none.faulty": {
+  "how": "faulty-case trials",
+  "printed": "108",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 108
+ },
+ "TA.missing.study1_second.react.luna_none.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.react.sonnet_off.faulty": {
+  "how": "faulty-case trials",
+  "printed": "108",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 108
+ },
+ "TA.missing.study1_second.react.sonnet_off.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.react.sonnet_xhigh.faulty": {
+  "how": "faulty-case trials",
+  "printed": "108",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 108
+ },
+ "TA.missing.study1_second.react.sonnet_xhigh.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.static.gpt6_luna_medium.control": {
+  "how": "control trials",
+  "printed": "276",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 276
+ },
+ "TA.missing.study1_second.static.gpt6_luna_medium.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.static.gpt6_luna_medium.faulty": {
+  "how": "faulty-case trials",
+  "printed": "648",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 648
+ },
+ "TA.missing.study1_second.static.gpt6_luna_medium.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.static.gpt6_sol_medium.control": {
+  "how": "control trials",
+  "printed": "276",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 276
+ },
+ "TA.missing.study1_second.static.gpt6_sol_medium.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.static.gpt6_sol_medium.faulty": {
+  "how": "faulty-case trials",
+  "printed": "648",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 648
+ },
+ "TA.missing.study1_second.static.gpt6_sol_medium.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.static.luna_medium.control": {
+  "how": "control trials",
+  "printed": "276",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 276
+ },
+ "TA.missing.study1_second.static.luna_medium.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.static.luna_medium.faulty": {
+  "how": "faulty-case trials",
+  "printed": "648",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 648
+ },
+ "TA.missing.study1_second.static.luna_medium.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "1",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 1
+ },
+ "TA.missing.study1_second.static.luna_none.control": {
+  "how": "control trials",
+  "printed": "276",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 276
+ },
+ "TA.missing.study1_second.static.luna_none.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "1",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 1
+ },
+ "TA.missing.study1_second.static.luna_none.faulty": {
+  "how": "faulty-case trials",
+  "printed": "648",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 648
+ },
+ "TA.missing.study1_second.static.luna_none.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "4",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 4
+ },
+ "TA.missing.study1_second.static.sonnet_off.control": {
+  "how": "control trials",
+  "printed": "276",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 276
+ },
+ "TA.missing.study1_second.static.sonnet_off.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.static.sonnet_off.faulty": {
+  "how": "faulty-case trials",
+  "printed": "648",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 648
+ },
+ "TA.missing.study1_second.static.sonnet_off.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.static.sonnet_xhigh.control": {
+  "how": "control trials",
+  "printed": "276",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 276
+ },
+ "TA.missing.study1_second.static.sonnet_xhigh.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study1_second.static.sonnet_xhigh.faulty": {
+  "how": "faulty-case trials",
+  "printed": "648",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 648
+ },
+ "TA.missing.study1_second.static.sonnet_xhigh.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "3",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": 3
+ },
+ "TA.missing.study2.react.haiku.control": {
+  "how": "control trials",
+  "printed": "208",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 208
+ },
+ "TA.missing.study2.react.haiku.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "4",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 4
+ },
+ "TA.missing.study2.react.haiku.faulty": {
+  "how": "faulty-case trials",
+  "printed": "252",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 252
+ },
+ "TA.missing.study2.react.haiku.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "2",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 2
+ },
+ "TA.missing.study2.react.luna_medium.control": {
+  "how": "control trials",
+  "printed": "208",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 208
+ },
+ "TA.missing.study2.react.luna_medium.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "1",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 1
+ },
+ "TA.missing.study2.react.luna_medium.faulty": {
+  "how": "faulty-case trials",
+  "printed": "252",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 252
+ },
+ "TA.missing.study2.react.luna_medium.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "5",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 5
+ },
+ "TA.missing.study2.react.luna_none.control": {
+  "how": "control trials",
+  "printed": "208",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 208
+ },
+ "TA.missing.study2.react.luna_none.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "1",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 1
+ },
+ "TA.missing.study2.react.luna_none.faulty": {
+  "how": "faulty-case trials",
+  "printed": "252",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 252
+ },
+ "TA.missing.study2.react.luna_none.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "1",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 1
+ },
+ "TA.missing.study2.react.sonnet_off.control": {
+  "how": "control trials",
+  "printed": "208",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 208
+ },
+ "TA.missing.study2.react.sonnet_off.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study2.react.sonnet_off.faulty": {
+  "how": "faulty-case trials",
+  "printed": "252",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 252
+ },
+ "TA.missing.study2.react.sonnet_off.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study2.static.haiku.control": {
+  "how": "control trials",
+  "printed": "312",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 312
+ },
+ "TA.missing.study2.static.haiku.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study2.static.haiku.faulty": {
+  "how": "faulty-case trials",
+  "printed": "756",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 756
+ },
+ "TA.missing.study2.static.haiku.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study2.static.luna_medium.control": {
+  "how": "control trials",
+  "printed": "312",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 312
+ },
+ "TA.missing.study2.static.luna_medium.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study2.static.luna_medium.faulty": {
+  "how": "faulty-case trials",
+  "printed": "756",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 756
+ },
+ "TA.missing.study2.static.luna_medium.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "7",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 7
+ },
+ "TA.missing.study2.static.luna_none.control": {
+  "how": "control trials",
+  "printed": "312",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 312
+ },
+ "TA.missing.study2.static.luna_none.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study2.static.luna_none.faulty": {
+  "how": "faulty-case trials",
+  "printed": "756",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 756
+ },
+ "TA.missing.study2.static.luna_none.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study2.static.sonnet_off.control": {
+  "how": "control trials",
+  "printed": "312",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 312
+ },
+ "TA.missing.study2.static.sonnet_off.control_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; control trials",
+  "printed": "0",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 0
+ },
+ "TA.missing.study2.static.sonnet_off.faulty": {
+  "how": "faulty-case trials",
+  "printed": "756",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 756
+ },
+ "TA.missing.study2.static.sonnet_off.faulty_missing": {
+  "how": "trials whose scored answer states no detection (submission.diagnosis.detected missing; the 'detected not stated' column of docs/audits/stage4_part3_descriptive.md); statistics conditions pooled; DESCRIPTIVE; faulty-case trials",
+  "printed": "1",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": 1
+ },
+ "TA.p.H10.haiku": {
+  "how": "registered H10 bootstrap p for f = 0.5 (B = 10,000); 0.0000 printed as < 0.0002",
+  "printed": "< 0.0002",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (H10, column 'bootstrap p (f = 0.5)')",
+  "value": 0.0
+ },
+ "TA.p.H13a": {
+  "how": "registered H13a two-sided bootstrap p (B = 10,000); 0.0000 printed as < 0.0002",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_verdicts.md (recomputed by harness/prereg_part3, asserted equal)",
+  "value": 0.0
+ },
+ "TA.p.H13b": {
+  "how": "registered H13b two-sided bootstrap p (B = 10,000); 0.0000 printed as < 0.0002",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_verdicts.md (recomputed by harness/prereg_part3, asserted equal)",
+  "value": 0.0
+ },
+ "TA.p.H14[GPT-5.6 Luna medium]": {
+  "how": "registered H14[GPT-5.6 Luna medium] two-sided bootstrap p (B = 10,000); 0.0000 printed as < 0.0002",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_verdicts.md (recomputed by harness/prereg_part3, asserted equal)",
+  "value": 0.0
+ },
+ "TA.p.H14[Haiku 4.5]": {
+  "how": "registered H14[Haiku 4.5] two-sided bootstrap p (B = 10,000); 0.0000 printed as < 0.0002",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_verdicts.md (recomputed by harness/prereg_part3, asserted equal)",
+  "value": 0.0
+ },
+ "TA.p.H14[Sonnet 5 thinking off]": {
+  "how": "registered H14[Sonnet 5 thinking off] two-sided bootstrap p (B = 10,000); 0.0000 printed as < 0.0002",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_verdicts.md (recomputed by harness/prereg_part3, asserted equal)",
+  "value": 0.0
+ },
+ "TA.p.H15": {
+  "how": "registered H15 intersection-union p: the largest p among its qualifying fault types (B = 10,000); 0.0000 printed as < 0.0002",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_verdicts.md (recomputed by harness/prereg_part3, asserted equal)",
+  "value": 0.0
+ },
+ "TA.p.H16[GPT-5.6 Luna medium]": {
+  "how": "registered H16[GPT-5.6 Luna medium] two-sided bootstrap p (B = 10,000); 0.0000 printed as < 0.0002",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_verdicts.md (recomputed by harness/prereg_part3, asserted equal)",
+  "value": 0.0
+ },
+ "TA.p.H16[Haiku 4.5]": {
+  "how": "registered H16[Haiku 4.5] two-sided bootstrap p (B = 10,000); 0.0000 printed as < 0.0002",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_verdicts.md (recomputed by harness/prereg_part3, asserted equal)",
+  "value": 0.0
+ },
+ "TA.p.H17": {
+  "how": "registered H17 two-sided bootstrap p (B = 10,000); 0.0000 printed as < 0.0002",
+  "printed": "0.0011",
+  "source": "docs/audits/stage4_part3_verdicts.md (recomputed by harness/prereg_part3, asserted equal)",
+  "value": 0.0011
+ },
+ "TA.p.legit.anthropic.rule": {
+  "how": "exact two-sided McNemar p",
+  "printed": "0.0654",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (Benign controls - paired arm contrast)",
+  "value": 0.0654
+ },
+ "TA.p.legit.anthropic.stats": {
+  "how": "exact two-sided McNemar p",
+  "printed": "0.5000",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (Benign controls - paired arm contrast)",
+  "value": 0.5
+ },
+ "TA.p.legit.openai.rule": {
+  "how": "exact two-sided McNemar p",
+  "printed": "0.2500",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (Benign controls - paired arm contrast)",
+  "value": 0.25
+ },
+ "TA.p.legit.openai.stats": {
+  "how": "exact two-sided McNemar p",
+  "printed": "1.0000",
+  "source": "docs/audits/sweep_stage4_part1_generated.md (Benign controls - paired arm contrast)",
+  "value": 1.0
+ },
+ "TA.request.study1_first.haiku.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-09-25",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": "2026-09-25"
+ },
+ "TA.request.study1_first.haiku.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-09-26",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": "2026-09-26"
+ },
+ "TA.request.study1_first.haiku.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "8192",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "8192": 1572
+  }
+ },
+ "TA.request.study1_first.haiku.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "anthropic",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "anthropic": 1572
+  }
+ },
+ "TA.request.study1_first.haiku.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "effort: model default (not supported); thinking: model default (off)",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "effort: model default (not supported); thinking: model default (off)": 1572
+  }
+ },
+ "TA.request.study1_first.haiku.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "claude-haiku-4-5-20251001",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "claude-haiku-4-5-20251001": 1572
+  }
+ },
+ "TA.request.study1_first.haiku.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "claude-haiku-4-5-20251001",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "claude-haiku-4-5-20251001": 1572
+  }
+ },
+ "TA.request.study1_first.haiku.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "not recorded",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "not recorded": 1572
+  }
+ },
+ "TA.request.study1_first.haiku.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "1.0",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "1.0": 1572
+  }
+ },
+ "TA.request.study1_first.luna_default.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-09-25",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": "2026-09-25"
+ },
+ "TA.request.study1_first.luna_default.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-09-26",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": "2026-09-26"
+ },
+ "TA.request.study1_first.luna_default.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "8192",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "8192": 1572
+  }
+ },
+ "TA.request.study1_first.luna_default.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "openai",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "openai": 1572
+  }
+ },
+ "TA.request.study1_first.luna_default.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "reasoning_effort: medium",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "reasoning_effort: medium": 1572
+  }
+ },
+ "TA.request.study1_first.luna_default.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-5.6-luna",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "gpt-5.6-luna": 1572
+  }
+ },
+ "TA.request.study1_first.luna_default.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-5.6-luna",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "gpt-5.6-luna": 1572
+  }
+ },
+ "TA.request.study1_first.luna_default.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "not recorded",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "not recorded": 1572
+  }
+ },
+ "TA.request.study1_first.luna_default.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "null",
+  "source": "results_release/{stage4_part1} (trials)",
+  "value": {
+   "null": 1572
+  }
+ },
+ "TA.request.study1_second.gpt6_luna_medium.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-09-28",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-28"
+ },
+ "TA.request.study1_second.gpt6_luna_medium.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-09-29",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-29"
+ },
+ "TA.request.study1_second.gpt6_luna_medium.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "8192",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "8192": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_luna_medium.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "openai",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "openai": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_luna_medium.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "reasoning_effort: medium",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "reasoning_effort: medium": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_luna_medium.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-6-luna",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "gpt-6-luna": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_luna_medium.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-6-luna",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "gpt-6-luna": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_luna_medium.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "yes",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "yes": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_luna_medium.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "null",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "null": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_sol_medium.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-09-28",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-28"
+ },
+ "TA.request.study1_second.gpt6_sol_medium.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-09-29",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-29"
+ },
+ "TA.request.study1_second.gpt6_sol_medium.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "8192",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "8192": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_sol_medium.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "openai",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "openai": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_sol_medium.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "reasoning_effort: medium",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "reasoning_effort: medium": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_sol_medium.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-6-sol",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "gpt-6-sol": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_sol_medium.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-6-sol",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "gpt-6-sol": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_sol_medium.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "yes",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "yes": 924
+  }
+ },
+ "TA.request.study1_second.gpt6_sol_medium.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "null",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "null": 924
+  }
+ },
+ "TA.request.study1_second.luna_medium.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-09-28",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-28"
+ },
+ "TA.request.study1_second.luna_medium.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-09-29",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-29"
+ },
+ "TA.request.study1_second.luna_medium.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "8192",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "8192": 1032
+  }
+ },
+ "TA.request.study1_second.luna_medium.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "openai",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "openai": 1032
+  }
+ },
+ "TA.request.study1_second.luna_medium.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "reasoning_effort: medium",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "reasoning_effort: medium": 1032
+  }
+ },
+ "TA.request.study1_second.luna_medium.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-5.6-luna",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "gpt-5.6-luna": 1032
+  }
+ },
+ "TA.request.study1_second.luna_medium.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-5.6-luna",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "gpt-5.6-luna": 1032
+  }
+ },
+ "TA.request.study1_second.luna_medium.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "yes",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "yes": 1032
+  }
+ },
+ "TA.request.study1_second.luna_medium.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "null",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "null": 1032
+  }
+ },
+ "TA.request.study1_second.luna_none.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-09-28",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-28"
+ },
+ "TA.request.study1_second.luna_none.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-09-29",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-29"
+ },
+ "TA.request.study1_second.luna_none.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "8192",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "8192": 1032
+  }
+ },
+ "TA.request.study1_second.luna_none.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "openai",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "openai": 1032
+  }
+ },
+ "TA.request.study1_second.luna_none.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "reasoning_effort: none",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "reasoning_effort: none": 1032
+  }
+ },
+ "TA.request.study1_second.luna_none.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-5.6-luna",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "gpt-5.6-luna": 1032
+  }
+ },
+ "TA.request.study1_second.luna_none.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-5.6-luna",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "gpt-5.6-luna": 1032
+  }
+ },
+ "TA.request.study1_second.luna_none.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "yes",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "yes": 1032
+  }
+ },
+ "TA.request.study1_second.luna_none.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "null",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "null": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_off.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-09-28",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-28"
+ },
+ "TA.request.study1_second.sonnet_off.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-09-29",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-29"
+ },
+ "TA.request.study1_second.sonnet_off.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "32768",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "32768": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_off.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "anthropic",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "anthropic": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_off.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "effort: model default (high); thinking: disabled",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "effort: model default (high); thinking: disabled": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_off.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "claude-sonnet-5",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "claude-sonnet-5": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_off.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "claude-sonnet-5",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "claude-sonnet-5": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_off.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "no",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "no": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_off.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "model default (not settable)",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "model default (not settable)": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_xhigh.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-09-28",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-28"
+ },
+ "TA.request.study1_second.sonnet_xhigh.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-09-29",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": "2026-09-29"
+ },
+ "TA.request.study1_second.sonnet_xhigh.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "32768",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "32768": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_xhigh.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "anthropic",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "anthropic": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_xhigh.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "effort: xhigh; thinking: model default (adaptive, on)",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "effort: xhigh; thinking: model default (adaptive, on)": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_xhigh.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "claude-sonnet-5",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "claude-sonnet-5": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_xhigh.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "claude-sonnet-5",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "claude-sonnet-5": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_xhigh.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "no",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "no": 1032
+  }
+ },
+ "TA.request.study1_second.sonnet_xhigh.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "model default (not settable)",
+  "source": "results_release/{stage4_part2,stage4_part2_react} (trials)",
+  "value": {
+   "model default (not settable)": 1032
+  }
+ },
+ "TA.request.study2.haiku.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-10-01",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": "2026-10-01"
+ },
+ "TA.request.study2.haiku.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-10-02",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": "2026-10-02"
+ },
+ "TA.request.study2.haiku.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "8192",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "8192": 1528
+  }
+ },
+ "TA.request.study2.haiku.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "anthropic",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "anthropic": 1528
+  }
+ },
+ "TA.request.study2.haiku.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "effort: model default (not supported); thinking: model default (off)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "effort: model default (not supported); thinking: model default (off)": 1528
+  }
+ },
+ "TA.request.study2.haiku.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "claude-haiku-4-5-20251001",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "claude-haiku-4-5-20251001": 1528
+  }
+ },
+ "TA.request.study2.haiku.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "claude-haiku-4-5-20251001",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "claude-haiku-4-5-20251001": 1528
+  }
+ },
+ "TA.request.study2.haiku.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "no",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "no": 1528
+  }
+ },
+ "TA.request.study2.haiku.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "1.0",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "1.0": 1528
+  }
+ },
+ "TA.request.study2.luna_medium.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-10-01",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": "2026-10-01"
+ },
+ "TA.request.study2.luna_medium.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-10-02",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": "2026-10-02"
+ },
+ "TA.request.study2.luna_medium.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "8192",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "8192": 1528
+  }
+ },
+ "TA.request.study2.luna_medium.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "openai",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "openai": 1528
+  }
+ },
+ "TA.request.study2.luna_medium.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "reasoning_effort: medium",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "reasoning_effort: medium": 1528
+  }
+ },
+ "TA.request.study2.luna_medium.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-5.6-luna",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "gpt-5.6-luna": 1528
+  }
+ },
+ "TA.request.study2.luna_medium.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-5.6-luna",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "gpt-5.6-luna": 1528
+  }
+ },
+ "TA.request.study2.luna_medium.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "yes",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "yes": 1528
+  }
+ },
+ "TA.request.study2.luna_medium.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "null",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "null": 1528
+  }
+ },
+ "TA.request.study2.luna_none.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-10-01",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": "2026-10-01"
+ },
+ "TA.request.study2.luna_none.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-10-02",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": "2026-10-02"
+ },
+ "TA.request.study2.luna_none.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "8192",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "8192": 1528
+  }
+ },
+ "TA.request.study2.luna_none.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "openai",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "openai": 1528
+  }
+ },
+ "TA.request.study2.luna_none.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "reasoning_effort: none",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "reasoning_effort: none": 1528
+  }
+ },
+ "TA.request.study2.luna_none.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-5.6-luna",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "gpt-5.6-luna": 1528
+  }
+ },
+ "TA.request.study2.luna_none.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "gpt-5.6-luna",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "gpt-5.6-luna": 1528
+  }
+ },
+ "TA.request.study2.luna_none.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "yes",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "yes": 1528
+  }
+ },
+ "TA.request.study2.luna_none.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "null",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "null": 1528
+  }
+ },
+ "TA.request.study2.sonnet_off.first": {
+  "how": "date (UTC) of the earliest trial timestamp",
+  "printed": "2026-10-01",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": "2026-10-01"
+ },
+ "TA.request.study2.sonnet_off.last": {
+  "how": "date (UTC) of the latest trial timestamp",
+  "printed": "2026-10-02",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": "2026-10-02"
+ },
+ "TA.request.study2.sonnet_off.max_tokens": {
+  "how": "stored per trial (max_tokens); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "8192",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "8192": 1528
+  }
+ },
+ "TA.request.study2.sonnet_off.provider": {
+  "how": "stored per trial (provider); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "anthropic",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "anthropic": 1528
+  }
+ },
+ "TA.request.study2.sonnet_off.reasoning": {
+  "how": "stored per trial (reasoning); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "effort: model default (high); thinking: disabled",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "effort: model default (high); thinking: disabled": 1528
+  }
+ },
+ "TA.request.study2.sonnet_off.requested": {
+  "how": "stored per trial (requested); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "claude-sonnet-5",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "claude-sonnet-5": 1528
+  }
+ },
+ "TA.request.study2.sonnet_off.returned": {
+  "how": "stored per trial (returned); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "claude-sonnet-5",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "claude-sonnet-5": 1528
+  }
+ },
+ "TA.request.study2.sonnet_off.strict": {
+  "how": "stored per trial (strict); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "no",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "no": 1528
+  }
+ },
+ "TA.request.study2.sonnet_off.temperature": {
+  "how": "stored per trial (temperature); each value with its trial count if it varies; DESCRIPTIVE",
+  "printed": "model default (not settable)",
+  "source": "results_release/{stage4_part3_static,stage4_part3_react} (trials)",
+  "value": {
+   "model default (not settable)": 1528
+  }
  },
  "TA.screen.H10.haiku.silent.data_leakage.v1": {
   "how": "screen: rule - off detection gap; operator enters f if gap >= 0.30",
@@ -1765,5 +3294,302 @@
    0.236,
    0.319
   ]
+ },
+ "TA.variant.H13a.registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.429 [0.328, 0.532]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.429
+ },
+ "TA.variant.H13a.registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0
+ },
+ "TA.variant.H13a.together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.332, 0.529]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.332,
+   0.529
+  ]
+ },
+ "TA.variant.H13a.together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": null
+ },
+ "TA.variant.H13b.registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.208 [0.101, 0.315]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.208
+ },
+ "TA.variant.H13b.registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0
+ },
+ "TA.variant.H13b.together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.106, 0.311]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.106,
+   0.311
+  ]
+ },
+ "TA.variant.H13b.together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": null
+ },
+ "TA.variant.H14[GPT-5.6 Luna medium].registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.620 [0.489, 0.746]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.62
+ },
+ "TA.variant.H14[GPT-5.6 Luna medium].registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0
+ },
+ "TA.variant.H14[GPT-5.6 Luna medium].together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.502, 0.739]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.502,
+   0.739
+  ]
+ },
+ "TA.variant.H14[GPT-5.6 Luna medium].together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": null
+ },
+ "TA.variant.H14[Haiku 4.5].registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.671 [0.540, 0.797]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.671
+ },
+ "TA.variant.H14[Haiku 4.5].registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0
+ },
+ "TA.variant.H14[Haiku 4.5].together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.558, 0.783]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.558,
+   0.783
+  ]
+ },
+ "TA.variant.H14[Haiku 4.5].together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": null
+ },
+ "TA.variant.H14[Sonnet 5 thinking off].registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.421 [0.319, 0.528]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.421
+ },
+ "TA.variant.H14[Sonnet 5 thinking off].registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0
+ },
+ "TA.variant.H14[Sonnet 5 thinking off].together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.300, 0.532]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.3,
+   0.532
+  ]
+ },
+ "TA.variant.H14[Sonnet 5 thinking off].together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": null
+ },
+ "TA.variant.H15.data_leakage.registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.640 [0.519, 0.752]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.64
+ },
+ "TA.variant.H15.data_leakage.registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0
+ },
+ "TA.variant.H15.data_leakage.together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.509, 0.761]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.509,
+   0.761
+  ]
+ },
+ "TA.variant.H15.data_leakage.together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": null
+ },
+ "TA.variant.H15.label_corruption.registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.519 [0.393, 0.640]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.519
+ },
+ "TA.variant.H15.label_corruption.registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0
+ },
+ "TA.variant.H15.label_corruption.together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.393, 0.640]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.393,
+   0.64
+  ]
+ },
+ "TA.variant.H15.label_corruption.together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": null
+ },
+ "TA.variant.H15.metric_inflation.registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.288 [0.181, 0.395]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.288
+ },
+ "TA.variant.H15.metric_inflation.registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0
+ },
+ "TA.variant.H15.metric_inflation.together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.177, 0.400]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.177,
+   0.4
+  ]
+ },
+ "TA.variant.H15.metric_inflation.together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": null
+ },
+ "TA.variant.H16[GPT-5.6 Luna medium].registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.992 [0.929, 1.049]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.992
+ },
+ "TA.variant.H16[GPT-5.6 Luna medium].registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0
+ },
+ "TA.variant.H16[GPT-5.6 Luna medium].together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.928, 1.049]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.928,
+   1.049
+  ]
+ },
+ "TA.variant.H16[GPT-5.6 Luna medium].together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": null
+ },
+ "TA.variant.H16[Haiku 4.5].registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.824 [0.723, 0.929]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.824
+ },
+ "TA.variant.H16[Haiku 4.5].registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0
+ },
+ "TA.variant.H16[Haiku 4.5].together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.723, 0.929]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.723,
+   0.929
+  ]
+ },
+ "TA.variant.H16[Haiku 4.5].together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "< 0.0002",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": null
+ },
+ "TA.variant.H17.registered": {
+  "how": "registered estimate with its 95% interval",
+  "printed": "0.194 [0.083, 0.306]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY); = docs/audits/stage4_part3_verdicts.md",
+  "value": 0.194
+ },
+ "TA.variant.H17.registered_p": {
+  "how": "registered p (B = 10,000)",
+  "printed": "0.0011",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0011
+ },
+ "TA.variant.H17.together_ci": {
+  "how": "EXPLORATORY: 95% interval with the two naming variants of one (mechanism, strength, seed) drawn together; point estimate unchanged",
+  "printed": "[0.062, 0.326]",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": [
+   0.062,
+   0.326
+  ]
+ },
+ "TA.variant.H17.together_p": {
+  "how": "EXPLORATORY: p with the variants drawn together (B = 10,000)",
+  "printed": "0.0054",
+  "source": "docs/audits/stage4_part3_variant_sensitivity.md (EXPLORATORY)",
+  "value": 0.0054
  }
 }
