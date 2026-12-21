@@ -787,6 +787,8 @@ change).**
      case_0119, case_0139, case_0199 (all `off`); Part 3 static case_0345 (`stats`), case_0389 (`off`).
    - In the other 7 the mismatch is cited beside a claimed band deviation (`rule` / `stats`).
    - On faulty cases a seed citation rarely displaces the detection (detected 40/42).
+   - *(Added 2026-12-20.)* These counts were made by hand and the phrase list was not recorded; the written rule
+     applied by a script gives 24 / 5 / 0 / 20 / 0, and the scripted scan is in L47.
 4. **A related wording remnant (L42 family).** The image `train.py` docstring says "clean pipeline only" although
    the file holds every gated fault path (L40); one Part 3 ReAct submission cites it as evidence that `corner_tag`
    should be off. Identical in every image case, so not a label tell.
