@@ -558,7 +558,7 @@ def ta_fraction(ctx: Ctx) -> None:
                      + ctx.num.add(f"TA.fraction.image.{key}_ci", [r["lo"], r["hi"]], tex_ci(r["lo"], r["hi"]), VERDICTS_DOC,
                                    "registered H16 95% interval")])
     hdr = [[tname("fraction_table", k) for k in ("workload", "protocols", "configuration", "measure", "qualified")]
-           + [tname("fraction_table", "fraction")]]
+           + [tname("fraction_table", "share")]]
     ctx.out["tables/ta_fraction_of_rule_gain.tex"] = booktabs("lllllr", hdr, body)
 
 
@@ -775,7 +775,7 @@ def ta(ctx: Ctx) -> None:
         d = h10[prov]
         label = name("models", "haiku" if prov == "anthropic" else "luna_default")
         if d["verdict"] == "UNTESTABLE":
-            tests.append(["H10", tex_text(T), f"Fraction of rule gain from statistics (detection): {tex_text(label)}", "--",
+            tests.append(["H10", tex_text(T), f"{tname('measures', 'share_rule_gain')} ({tname('measures', 'detection_lc')}): {tex_text(label)}", "--",
                           "--", tname("multiple_tests", "h10"), _verdict("UNTESTABLE")])
         else:
             pt, lo, hi = parse_val(d["f [95% CI]"])
@@ -784,7 +784,7 @@ def ta(ctx: Ctx) -> None:
             p10 = float(d["bootstrap p (f = 0.5)"])
             ps = ctx.num.add(f"TA.p.H10.{key}", p10, p_str(p10), P1_GEN + " (H10, column 'bootstrap p (f = 0.5)')",
                              "registered H10 bootstrap p for f = 0.5 (B = 10,000); 0.0000 printed as < 0.0002")
-            tests.append(["H10", tex_text(T), f"Fraction of rule gain from statistics (detection): {tex_text(label)}",
+            tests.append(["H10", tex_text(T), f"{tname('measures', 'share_rule_gain')} ({tname('measures', 'detection_lc')}): {tex_text(label)}",
                           f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", tex_p(ps), tname("multiple_tests", "h10"),
                           _verdict(d["verdict"])])
         elig = set() if d["eligible operators (rule − off ≥ 0.30)"] == "none" else set(
@@ -855,7 +855,8 @@ def ta(ctx: Ctx) -> None:
                  f"{tname('reference_arms', 'stats')} $-$ {tname('reference_arms', 'off')} J")
         elif k.startswith("H16"):
             cond = next(c for c in p3.H16_CONDITIONS if p3.CONDITION_NAMES[c] in k)
-            d = f"{tname('models', COND_KEY[cond])}, {tname('protocols', 'static')}: fraction of rule gain from statistics (J)"
+            d = (f"{tname('models', COND_KEY[cond])}, {tname('protocols', 'static')}: "
+                 f"{tname('measures', 'share_rule_gain_lc')} ({tname('measures', 'j')})")
         else:
             d = desc[k]
         hid = k.split("[")[0]
@@ -966,6 +967,132 @@ def ta_variant_check(ctx: Ctx) -> None:
            ["", "", "", tname("variant_check", "estimate_ci"), "p", tname("variant_check", "ci"), "p"]]
     ctx.out["tables/ta_variant_check.tex"] = booktabs("lllllll", hdr, body,
                                                      note="% EXPLORATORY (post hoc): not pre-registered, no verdict.")
+
+
+# ---------------------------------------------------------------------------------------------- TA names check
+NAMES_DOC = "docs/audits/stage4_part3_descriptive_names_sensitivity.md"
+
+
+def ta_names_check(ctx: Ctx) -> None:
+    """EXPLORATORY appendix table: the nine registered tests without the 36 neutral-name image cases
+    (docs/audits/stage4_part3_descriptive_names_sensitivity.md), beside the registered values (asserted equal to the
+    verdicts)."""
+    res = ctx.p3res
+    text = (ROOT / NAMES_DOC).read_text()
+    require("EXPLORATORY" in text.splitlines()[0], "names check: report not EXPLORATORY")
+    t = next(t for t in md_tables(NAMES_DOC) if t["header"][0] == "test" and len(t["header"]) == 8)
+    body, cur = [], None
+    for r in t["rows"]:
+        d = dict(zip(["test", "estimate", "reg", "reg_p", "red", "red_p", "cases", "holm"], r))
+        if d["test"]:
+            cur = d["test"]
+        if "intersection" in d["estimate"]:
+            continue                       # H15's IU line: not part of this table
+        reg = res[cur]
+        mech = d["estimate"].split()[-1] if cur == "H15" else None
+        want = reg["per_mechanism"][mech] if mech else reg
+        pt_w = want["f"] if cur.startswith("H16") else want["delta"]
+        pt, lo, hi = parse_val(d["reg"])
+        require((f3(pt), f3(lo), f3(hi)) == (f3(pt_w), f3(want["lo"]), f3(want["hi"])),
+                f"names check {cur} {mech or ''}: registered cell {d['reg']} != the registered verdict")
+        require(d["reg_p"] == p_str(want["p"]), f"names check {cur}: registered p {d['reg_p']} != {p_str(want['p'])}")
+        npt, nlo, nhi = parse_val(d["red"])
+        np_ = d["red_p"]
+        c_reg, c_red = (int(x) for x in re.match(r"(\d+) → (\d+)$", d["cases"]).groups())
+        key = f"TA.names.{cur}" + (f".{mech}" if mech else "")
+        src = NAMES_DOC + " (EXPLORATORY)"
+        ctx.num.add(key + ".registered", pt, f"{f3(pt)} [{f3(lo)}, {f3(hi)}]", src + "; = " + VERDICTS_DOC,
+                    "registered estimate with its 95% interval")
+        ctx.num.add(key + ".registered_p", want["p"], p_str(want["p"]), src, "registered p (B = 10,000)")
+        ctx.num.add(key + ".without_neutral", npt, f"{f3(npt)} [{f3(nlo)}, {f3(nhi)}]", src,
+                    "EXPLORATORY: the same test without the 36 neutral-name image cases (registered controls, "
+                    "qualifying fault types, B = 10,000, seeds and rules), with its 95% interval")
+        ctx.num.add(key + ".without_neutral_p", None if np_.startswith("<") else float(np_), np_, src,
+                    "EXPLORATORY: p without the neutral-name cases (B = 10,000); 0 printed as < 0.0002")
+        ctx.num.add(key + ".faulty_cases", [c_reg, c_red], f"{c_reg} → {c_red}", src,
+                    "faulty cases in the test's paired strata, registered -> without the neutral-name cases")
+        what = tname("fault_types", mech) if mech else (
+            tname("models", COND_KEY[next(c for c in p3.CONDITION_NAMES if p3.CONDITION_NAMES[c] in cur)])
+            if "[" in cur else "")
+        est = tname("measures", "f_j" if cur.startswith("H16") else "delta_j")
+        body.append([cur.split("[")[0], what, est, f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", tex_p(p_str(want["p"])),
+                     f"{tex_num(f3(npt))} {tex_ci(nlo, nhi)}", tex_p(np_), f"{c_reg} $\\rightarrow$ {c_red}"])
+    require(len({b[0] + b[1] for b in body}) == 11, f"names check: {len(body)} rows (nine tests, H15 x 3)")
+    hdr = [["Test", "", "", r"\multicolumn{2}{c}{" + tname("names_check", "registered") + "}",
+            r"\multicolumn{2}{c}{" + tname("names_check", "without") + "}", ""],
+           ["", "", "", tname("names_check", "estimate_ci"), "p", tname("names_check", "estimate_ci"), "p",
+            tname("names_check", "cases")]]
+    ctx.out["tables/ta_names_check.tex"] = booktabs("llllllll", hdr, body,
+                                                   note="% EXPLORATORY (post hoc): not pre-registered, no verdict.")
+
+
+# ---------------------------------------------------------------------------------------------- TA recovery strict
+# (experiment, display key, sweep, source report, the report's row label, condition_of label)
+RECOVERY_ROWS = [
+    ("study1_first", "haiku", "stage4_part1", AV1, "claude-haiku-4-5-20251001 · static · stats.v2",
+     "claude-haiku-4-5-20251001"),
+    ("study1_first", "luna_default", "stage4_part1", AV1, "gpt-5.6-luna · static · stats.v2", "gpt-5.6-luna"),
+    ("study1_second", "luna_none", "stage4_part2", AV2, "gpt-5.6-luna (effort=none, strict) · static · stats.v2",
+     "gpt-5.6-luna (effort=none, strict)"),
+    ("study1_second", "luna_medium", "stage4_part2", AV2, "gpt-5.6-luna (effort=medium, strict) · static · stats.v2",
+     "gpt-5.6-luna (effort=medium, strict)"),
+    ("study1_second", "sonnet_off", "stage4_part2", AV2, "claude-sonnet-5 (thinking=disabled) · static · stats.v2",
+     "claude-sonnet-5 (thinking=disabled)"),
+    ("study2", "haiku", "stage4_part3_static", AV3, "Haiku 4.5 · static · stats", "claude-haiku-4-5-20251001"),
+    ("study2", "luna_none", "stage4_part3_static", AV3, "GPT-5.6 Luna none · static · stats",
+     "gpt-5.6-luna (effort=none, strict)"),
+    ("study2", "luna_medium", "stage4_part3_static", AV3, "GPT-5.6 Luna medium · static · stats",
+     "gpt-5.6-luna (effort=medium, strict)"),
+    ("study2", "sonnet_off", "stage4_part3_static", AV3, "Sonnet 5 thinking off · static · stats",
+     "claude-sonnet-5 (thinking=disabled)"),
+]
+PAPER_QUOTED_RECOVERY = {("study1_first", "luna_default"): "0.489"}
+
+
+def _mech_mean(trials, pred) -> float:
+    by = defaultdict(list)
+    for t in trials:
+        by[ss.mechanism_of(t["_op"])].append(bool(pred(t)))
+    rates = [sum(v) / len(v) for v in by.values()]
+    return sum(rates) / len(rates)
+
+
+def ta_recovery_strict(ctx: Ctx) -> None:
+    """DESCRIPTIVE appendix table: verified recovery with and without the repairs recovered from text
+    (submission_parse_warning.recovered), on T4's agent rows plus the first-experiment Luna row."""
+    from harness.report_gen import condition_of
+    body, prev = [], None
+    for exp, key, sweep, rel, first, cond in RECOVERY_ROWS:
+        f = [r for r in ctx.data.records(sweep) if r["_agent"] == "static" and r["_anchor"] == p3.STATS
+             and not (r.get("conditions") or {}).get("pilot") and condition_of(r) == cond
+             and r.get("_tier") != "control"]
+        require(f, f"recovery table {exp} {key}: no faulty trials in the release")
+        rec, strict = _mech_mean(f, ss._recovered), _mech_mean(f, ss._strict_recovered)
+        folded = sum(1 for r in f if ss._folded(r))
+        heading = "(iv)" if rel == AV3 else None
+        cell = md_row(rel, first, heading=heading, header_has="identification (by mechanism)")["repair: verified recovery"]
+        require(f3(parse_val(cell)[0]) == f3(rec), f"recovery table {exp} {key}: {f3(rec)} != report {cell}")
+        if (exp, key) in PAPER_QUOTED_RECOVERY:
+            require(f3(rec) == PAPER_QUOTED_RECOVERY[(exp, key)], f"recovery table {exp} {key}: {f3(rec)} != quoted")
+        src = f"results_release/{sweep} (trials); column (a) checked against {rel}"
+        base = f"TA.recovery.{exp}.{key}"
+        how = ("faulty-case trials, static review, statistics arm; unweighted mean over the five fault types of the "
+               "per-type rate (as T4)")
+        a = ctx.num.add(base + ".verified", rec, pct(rec), src,
+                        how + "; verified recovery as T4 prints it (harness.sweep_stats._recovered)")
+        b = ctx.num.add(base + ".structured_only", strict, pct(strict), f"results_release/{sweep} (trials)",
+                        how + "; only repairs submitted in the repair field count (harness.sweep_stats."
+                        "_strict_recovered: recovered and not submission_parse_warning.recovered)")
+        c = ctx.num.add(base + ".recovered_from_text", [folded, len(f)], frac(folded, len(f)),
+                        f"results_release/{sweep} (trials)",
+                        "faulty-case trials whose repair was recovered from text (submission_parse_warning.recovered)"
+                        " / all faulty-case trials in the cell")
+        body.append([tname("experiments", exp) if exp != prev else "", tname("models", key),
+                     a.replace("%", r"\%"), b.replace("%", r"\%"), c])
+        prev = exp
+    hdr = [[tname("recovery_strict", k) for k in ("experiment", "configuration", "verified", "structured", "folded")]]
+    ctx.out["tables/ta_recovery_strict.tex"] = booktabs("llrrr", hdr, body,
+                                                       note="% DESCRIPTIVE: not a test.")
 
 
 MODEL_KEYS = {("claude-haiku-4-5-20251001", None, None): "haiku", ("gpt-5.6-luna", None, None): "luna_default",
@@ -1091,12 +1218,13 @@ def ta_request_settings(ctx: Ctx) -> None:
 
 # ---------------------------------------------------------------------------------------------- driver
 EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, t4, t5, t6, ta, ta_fraction, ta_variant_check, ta_missing_answers,
-            ta_request_settings]
+            ta_request_settings, ta_names_check, ta_recovery_strict]
 # The request-settings table must print the API model IDs as requested and as returned (author's decision, 2026-12-20):
 # that ONE file is exempt from the model-name pattern only; every other check still applies to it.
 SCAN_ALSO_ALLOWED = {"tables/ta_request_settings.tex": (r"claude-|gpt-\d",)}
 APPENDIX_FILES = {"tables/ta_prespecified_tests.tex", "tables/ta_screening.tex", "tables/ta_fraction_of_rule_gain.tex",
-                  "tables/ta_variant_check.tex", "tables/ta_missing_answers.tex", "tables/ta_request_settings.tex"}
+                  "tables/ta_variant_check.tex", "tables/ta_missing_answers.tex", "tables/ta_request_settings.tex",
+                  "tables/ta_names_check.tex", "tables/ta_recovery_strict.tex"}
 
 
 def build(data_root: Path) -> dict[str, str]:
