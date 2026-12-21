@@ -773,9 +773,9 @@ def ta(ctx: Ctx) -> None:
            for t in md_tables(P1_GEN) if any("Secondary" in h for h in t["headings"]) for r in t["rows"]]
     for prov, key in (("anthropic", "haiku"), ("openai", "luna_p1")):
         d = h10[prov]
-        label = name("models", "haiku" if prov == "anthropic" else "luna_default")
+        label = tname("models", "haiku" if prov == "anthropic" else "luna_default")   # LaTeX form
         if d["verdict"] == "UNTESTABLE":
-            tests.append(["H10", tex_text(T), f"{tname('measures', 'share_rule_gain')} ({tname('measures', 'detection_lc')}): {tex_text(label)}", "--",
+            tests.append(["H10", tex_text(T), f"{tname('measures', 'share_rule_gain')} ({tname('measures', 'detection_lc')}): {label}", "--",
                           "--", tname("multiple_tests", "h10"), _verdict("UNTESTABLE")])
         else:
             pt, lo, hi = parse_val(d["f [95% CI]"])
@@ -784,7 +784,7 @@ def ta(ctx: Ctx) -> None:
             p10 = float(d["bootstrap p (f = 0.5)"])
             ps = ctx.num.add(f"TA.p.H10.{key}", p10, p_str(p10), P1_GEN + " (H10, column 'bootstrap p (f = 0.5)')",
                              "registered H10 bootstrap p for f = 0.5 (B = 10,000); 0.0000 printed as < 0.0002")
-            tests.append(["H10", tex_text(T), f"{tname('measures', 'share_rule_gain')} ({tname('measures', 'detection_lc')}): {tex_text(label)}",
+            tests.append(["H10", tex_text(T), f"{tname('measures', 'share_rule_gain')} ({tname('measures', 'detection_lc')}): {label}",
                           f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", tex_p(ps), tname("multiple_tests", "h10"),
                           _verdict(d["verdict"])])
         elig = set() if d["eligible operators (rule − off ≥ 0.30)"] == "none" else set(
@@ -795,7 +795,7 @@ def ta(ctx: Ctx) -> None:
             gap = float(s["benefit"])
             ok = gap >= 0.30
             require(ok == (s["operator"] in elig), f"TA H10 screen {prov} {s['operator']}: gap {gap} vs eligible list")
-            screen.append(["H10", f"{tex_text(label)}: detection, {tname('reference_arms', 'rule')} $-$ "
+            screen.append(["H10", f"{label}: detection, {tname('reference_arms', 'rule')} $-$ "
                            f"{tname('reference_arms', 'off')}", op_label(s["operator"]),
                            tex_num(f3(gap)), "--", r"$\geq$ 0.30", "yes" if ok else "no"])
             ctx.num.add(f"TA.screen.H10.{key}.{s['operator']}", gap, f3(gap), P1_GEN + " (secondary table, rule arm)",
