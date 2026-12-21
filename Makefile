@@ -1,4 +1,4 @@
-.PHONY: verify-part3-verdicts verify-part3-sensitivity verify-part3-variant-sensitivity paper-exhibits paper-exhibits-check docker-verify-native docker-verify-export docker-qualify-benign docker-b2plus-report data reference build-case verify-repair run-agent smoke score verify validate validate-all clean test \
+.PHONY: verify-part3-verdicts verify-part3-sensitivity verify-part3-variant-sensitivity verify-part2-false-alarm-recount paper-exhibits paper-exhibits-check docker-verify-native docker-verify-export docker-qualify-benign docker-b2plus-report data reference build-case verify-repair run-agent smoke score verify validate validate-all clean test \
 	image image-digest docker-data docker-reference docker-build-case docker-validate-all \
 	docker-gate-known-answer docker-audit-index docker-test docker-sweep docker-shell \
 	docker-build-all-cases docker-case-margins \
@@ -203,6 +203,8 @@ verify-part3-sensitivity:
 	python scripts/part3_sensitivity.py --check
 verify-part3-variant-sensitivity:
 	python scripts/part3_variant_sensitivity.py --check
+verify-part2-false-alarm-recount:
+	python scripts/part2_false_alarm_recount.py --check
 # Paper exhibits (presentation only): tables, figure data and numbers.json from the releases + committed reports,
 # then the vector PDFs in the figure script's OWN locked environment (paper/render_figures.py.lock; pyproject.toml,
 # uv.lock and the image are untouched). PAPER_DATA = the checkout holding the local Stage 4 results_release/.
