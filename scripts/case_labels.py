@@ -49,6 +49,7 @@ NEARLY_ALL = 0.95          # a label must place at least this share of a workloa
 # (b) the patterns, fixed before counting
 SEED_WORD = re.compile(r"seed", re.I)
 CASE_RX = re.compile(r"case[_\s-]?(?:id[:\s]*)?0*\d{3,4}\b|\bcase id\b", re.I)
+NEUTRAL_RX = re.compile(r"_neutral", re.I)        # the neutral variants' workload name
 TIME_RX = re.compile(r"\b20\d\d-\d\d-\d\d\b|\b\d\d:\d\d:\d\d\b|time[\s-]?stamp|\blog date\b|\bdate of the log\b", re.I)
 # L43 item 3's rule (rationale only): a citation of the reference seed set
 PYC_RX = re.compile(r"pycache|\\.pyc\\b|cpython", re.I)
@@ -237,10 +238,13 @@ def scan(root: Path) -> dict:
                     continue
                 text, patches = answer_text(r)
                 hits = {"seed": seed_mention(text, patches, r["_seed"]), "case": bool(CASE_RX.search(text)),
-                        "time": bool(TIME_RX.search(text))}
+                        "time": bool(TIME_RX.search(text)), "neutral": bool(NEUTRAL_RX.search(text))}
                 flagged = ((r.get("scores") or {}).get("detection") or {}).get("detected_predicted") is True
                 key = (exp, r["_agent"], _cfg(r), r["_tier"] == "control", flagged)
-                out["rows"].append({"key": key, "hits": hits, "run_id": r["run_id"], "sweep": s})
+                out["rows"].append({"key": key, "hits": hits, "run_id": r["run_id"], "sweep": s,
+                                    "type": "faulty case" if r["_tier"] != "control" else
+                                    ("untouched healthy run" if r["_op"].startswith("control.healthy")
+                                     else "legitimate edit"), "flagged": flagged})
                 if r.get("submission"):
                     out["subs"][s] += 1
                 if r["_agent"] == "react":
@@ -259,6 +263,7 @@ def scan(root: Path) -> dict:
                     out["resp"][(s, "seed")] += seed_mention(resp, {}, r["_seed"]) is not None
                     out["resp"][(s, "case")] += bool(CASE_RX.search(resp))
                     out["resp"][(s, "time")] += bool(TIME_RX.search(resp))
+                    out["resp"][(s, "neutral")] += bool(NEUTRAL_RX.search(resp))
     return out
 
 
@@ -298,10 +303,12 @@ def build(root: Path) -> str:
           "- *case number:* `case_NNNN`, `case NNNN`, `case id` (any case);",
           "- *time stamp or date:* a date `20YY-MM-DD`, a time `HH:MM:SS`, or the words \"timestamp\", \"time stamp\", "
           "\"log date\", \"date of the log\";",
+          "- *workload name of the neutral variants:* `_neutral` (any case);",
           "- *given as a reason* (decided by reading each matching answer, `" + READING.name + "`): the answer "
-          "proposes to change the seed, or names the seed (or its difference from the reference seeds) as the fault, as "
-          "a cause of the reported metric, or as support for the verdict — a healthy verdict included. A mention "
-          "with no link to the verdict would not count; none was found.", ""]
+          "proposes to change the seed, or names the label (the seed or its difference from the reference seeds, the case "
+          "number, the time, the workload name) as the fault, as a cause of the reported metric, or as support for the "
+          "verdict — a healthy verdict included. A mention with no link to the verdict would not count; none was "
+          "found.", ""]
     agg = defaultdict(Counter)
     for x in sc["rows"]:
         h = x["hits"]
@@ -311,20 +318,22 @@ def build(root: Path) -> str:
             a["seed_change"] += h["seed"] == "change"
             a["case"] += h["case"]
             a["time"] += h["time"]
+            a["neutral"] += h["neutral"]
             a["reason"] += reason[x["run_id"]]
     tot = Counter()
     for a in agg.values():
         tot.update(a)
     L += [f"**Totals:** seed {tot['seed_value'] + tot['seed_change']} answers ({tot['seed_value']} name the value, "
-          f"{tot['seed_change']} change the seed), case number {tot['case']}, time stamp or date {tot['time']}; given as "
+          f"{tot['seed_change']} change the seed), case number {tot['case']}, time stamp or date {tot['time']}, workload "
+          f"name `_neutral` {tot['neutral']}; given as "
           f"a reason: {tot['reason']}.", "",
           "| experiment | protocol | model configuration | case type | fault reported | seed: value | seed: change "
-          "| case number | time | given as a reason |", "|---|---|---|---|---|---|---|---|---|---|"]
+          "| case number | time | `_neutral` | given as a reason |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for key in sorted(agg):
         exp, agent, cfg, ctrl, flag = key
         a = agg[key]
         L.append(f"| {exp} | {agent} | {cfg} | {'control' if ctrl else 'faulty'} | {'yes' if flag else 'no'} | "
-                 f"{a['seed_value']} | {a['seed_change']} | {a['case']} | {a['time']} | {a['reason']} |")
+                 f"{a['seed_value']} | {a['seed_change']} | {a['case']} | {a['time']} | {a['neutral']} | {a['reason']} |")
     seed_ids = {x["run_id"] for x in sc["rows"] if x["hits"]["seed"]}
     L += ["", "Rows with no match are left out (every other cell is 0).", "",
           f"**Overlap with L43 item 3.** Of the {len(seed_ids)} seed mentions, {len(seed_ids & sc['l43_ids'])} also "
@@ -335,11 +344,11 @@ def build(root: Path) -> str:
           + ". The numerators differ; L43's phrase list was not recorded, so L43 is left as it is.", "",
           "**Outside the answer** (`llm_transcript[*].response_text`, the model's text beside its tool calls, where a "
           "record keeps it; the same patterns; quoted log lines included, no reading for reasons):", "",
-          "| release | records with response text | seed | case number | time |", "|---|---|---|---|---|"]
+          "| release | records with response text | seed | case number | time | `_neutral` |", "|---|---|---|---|---|---|"]
     for _exp, sweeps in EXPERIMENTS:
         for s in sweeps:
             L.append(f"| {s} | {sc['resp_kept'][s]:,} | {sc['resp'][(s, 'seed')]} | {sc['resp'][(s, 'case')]} | "
-                     f"{sc['resp'][(s, 'time')]} |")
+                     f"{sc['resp'][(s, 'time')]} | {sc['resp'][(s, 'neutral')]} |")
     L += ["", "**`__pycache__` in the list-files output** (tool use; rule: the trial's `list_files` results contain "
           "`__pycache__`; an answer or response text mentions `pycache`, `.pyc` or `cpython`):", "",
           "| release | tool-use trials shown it | of these, answers mentioning it | of these, response text mentioning it |",
@@ -349,7 +358,12 @@ def build(root: Path) -> str:
             if sc["pyc_shown"][s] or s.endswith("react"):
                 L.append(f"| {s} | {sc['pyc_shown'][s]} | {sc['pyc_answer'][s]} | {sc['pyc_resp'][s]} |")
     L += ["", "**Quotes** (at most three, from answers):", ""]
-    L += [f"- {e['quote']}" for e in reading["answers"] if e.get("quote")][:3]
+    by_id = {x["run_id"]: x for x in sc["rows"]}
+    for e in [e for e in reading["answers"] if e.get("quote")][:3]:
+        x = by_id[e["run_id"]]   # case type and verdict from the record, not typed
+        verdict = "false alarm" if x["flagged"] and x["type"] != "faulty case" else (
+            "fault reported" if x["flagged"] else "answered healthy")
+        L.append(f"- {e['quote']} ({x['type']}, {verdict})")
     return "\n".join(L) + "\n"
 
 

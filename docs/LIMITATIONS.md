@@ -921,7 +921,8 @@ re-run, no verdict changes).**
      public-card value, `datautil.py`, `train.py` outside the neutral variants' renamed keys, the first log line's
      template and the `metrics.jsonl` field names.
 2. **Why they matter little within a trial, and what was not tested.** One trial shows one case, so none of these
-   is a pattern the agent can see; the instruction says nothing about seeds, case numbers or time stamps. Whether a
+   is a pattern the agent can see; the instruction says nothing about seeds, case numbers or time stamps. The
+   exception is the workload name: "neutral" carries a meaning on its own, and some answers use it (item 3). Whether a
    model trained on, or holding, several case files could use them was not tested; nor was any agent run on cases
    with the labels removed.
 3. **The answers (exploratory scan of every trial the paper's Table 2 counts; rules in the report).** Answers
@@ -930,9 +931,13 @@ re-run, no verdict changes).**
    experiment 25 (Haiku static 24: faulty 14, control 10; Luna static 1 control), second experiment 3 (Luna static,
    controls), Study 2 24 (Haiku static: faulty 21, control 3); none in tool use. 17 of the 52 are on controls, 16 of
    them false alarms. 46 of the 52 also cite the reference seed set, the pattern L43 item 3 counts. Answers that
-   mention a case number: **0**; a log time stamp or date: **0**; `__pycache__`: **0**. In the model's text outside
-   the answer, where kept, the same patterns match 1,337 records for the seed, 30 for a case number (mostly "the
-   training run for case_00NN") and 20 for time (mostly quoted log lines); these were not read for reasons.
+   mention a case number: **0**; a log time stamp or date: **0**; `__pycache__`: **0**. Answers that mention the
+   neutral variants' workload name (`_neutral`, added 2026-12-20): **7**, all Claude Haiku 4.5 on neutral-name
+   faulty cases with the fault reported (Study 1 first experiment, tool use 1; Study 2 static 1, tool use 5); all 7
+   give it as a reason, reading "neutral" as "no corruption should be applied", so unlike the other labels this one
+   acts within a single trial. In the model's text outside the answer, where kept, the same patterns match 1,337
+   records for the seed, 30 for a case number (mostly "the training run for case_00NN"), 20 for time (mostly quoted
+   log lines) and 52 for `_neutral`; these were not read for reasons.
    - L43 item 3's rule, re-applied as written by the new script, gives 24 / 5 / 0 / 20 / 0 against L43's printed
      25 / 12 / 0 / 23 / 2 (same denominators). L43's phrase list was not recorded; L43 is left as it is.
 4. **Recommendation for future builds.** Seeds, case numbers, time stamps and file formatting should not depend on

@@ -47,20 +47,23 @@ Compared over the 200 tabular and 230 image cases: the instruction built from th
 - *seed:* the run's own seed value within 40 characters of the word "seed", or a repair patch whose key ends in `seed`;
 - *case number:* `case_NNNN`, `case NNNN`, `case id` (any case);
 - *time stamp or date:* a date `20YY-MM-DD`, a time `HH:MM:SS`, or the words "timestamp", "time stamp", "log date", "date of the log";
-- *given as a reason* (decided by reading each matching answer, `stage4_case_labels_reading.yaml`): the answer proposes to change the seed, or names the seed (or its difference from the reference seeds) as the fault, as a cause of the reported metric, or as support for the verdict — a healthy verdict included. A mention with no link to the verdict would not count; none was found.
+- *workload name of the neutral variants:* `_neutral` (any case);
+- *given as a reason* (decided by reading each matching answer, `stage4_case_labels_reading.yaml`): the answer proposes to change the seed, or names the label (the seed or its difference from the reference seeds, the case number, the time, the workload name) as the fault, as a cause of the reported metric, or as support for the verdict — a healthy verdict included. A mention with no link to the verdict would not count; none was found.
 
-**Totals:** seed 52 answers (33 name the value, 19 change the seed), case number 0, time stamp or date 0; given as a reason: 52.
+**Totals:** seed 52 answers (33 name the value, 19 change the seed), case number 0, time stamp or date 0, workload name `_neutral` 7; given as a reason: 59.
 
-| experiment | protocol | model configuration | case type | fault reported | seed: value | seed: change | case number | time | given as a reason |
-|---|---|---|---|---|---|---|---|---|---|
-| Study 1, first experiment | static | claude-haiku-4-5-20251001 | faulty | yes | 10 | 4 | 0 | 0 | 14 |
-| Study 1, first experiment | static | claude-haiku-4-5-20251001 | control | no | 1 | 0 | 0 | 0 | 1 |
-| Study 1, first experiment | static | claude-haiku-4-5-20251001 | control | yes | 6 | 3 | 0 | 0 | 9 |
-| Study 1, first experiment | static | gpt-5.6-luna | control | yes | 1 | 0 | 0 | 0 | 1 |
-| Study 1, second experiment | static | gpt-5.6-luna [medium] | control | yes | 0 | 2 | 0 | 0 | 2 |
-| Study 1, second experiment | static | gpt-5.6-luna [none] | control | yes | 0 | 1 | 0 | 0 | 1 |
-| Study 2 | static | claude-haiku-4-5-20251001 | faulty | yes | 13 | 8 | 0 | 0 | 21 |
-| Study 2 | static | claude-haiku-4-5-20251001 | control | yes | 2 | 1 | 0 | 0 | 3 |
+| experiment | protocol | model configuration | case type | fault reported | seed: value | seed: change | case number | time | `_neutral` | given as a reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Study 1, first experiment | react | claude-haiku-4-5-20251001 | faulty | yes | 0 | 0 | 0 | 0 | 1 | 1 |
+| Study 1, first experiment | static | claude-haiku-4-5-20251001 | faulty | yes | 10 | 4 | 0 | 0 | 0 | 14 |
+| Study 1, first experiment | static | claude-haiku-4-5-20251001 | control | no | 1 | 0 | 0 | 0 | 0 | 1 |
+| Study 1, first experiment | static | claude-haiku-4-5-20251001 | control | yes | 6 | 3 | 0 | 0 | 0 | 9 |
+| Study 1, first experiment | static | gpt-5.6-luna | control | yes | 1 | 0 | 0 | 0 | 0 | 1 |
+| Study 1, second experiment | static | gpt-5.6-luna [medium] | control | yes | 0 | 2 | 0 | 0 | 0 | 2 |
+| Study 1, second experiment | static | gpt-5.6-luna [none] | control | yes | 0 | 1 | 0 | 0 | 0 | 1 |
+| Study 2 | react | claude-haiku-4-5-20251001 | faulty | yes | 0 | 0 | 0 | 0 | 5 | 5 |
+| Study 2 | static | claude-haiku-4-5-20251001 | faulty | yes | 13 | 8 | 0 | 0 | 1 | 22 |
+| Study 2 | static | claude-haiku-4-5-20251001 | control | yes | 2 | 1 | 0 | 0 | 0 | 3 |
 
 Rows with no match are left out (every other cell is 0).
 
@@ -68,13 +71,13 @@ Rows with no match are left out (every other cell is 0).
 
 **Outside the answer** (`llm_transcript[*].response_text`, the model's text beside its tool calls, where a record keeps it; the same patterns; quoted log lines included, no reading for reasons):
 
-| release | records with response text | seed | case number | time |
-|---|---|---|---|---|
-| stage4_part1 | 1,602 | 646 | 10 | 10 |
-| stage4_part2 | 1,072 | 18 | 0 | 1 |
-| stage4_part2_react | 173 | 0 | 0 | 0 |
-| stage4_part3_static | 2,129 | 618 | 4 | 8 |
-| stage4_part3_react | 926 | 55 | 16 | 1 |
+| release | records with response text | seed | case number | time | `_neutral` |
+|---|---|---|---|---|---|
+| stage4_part1 | 1,602 | 646 | 10 | 10 | 11 |
+| stage4_part2 | 1,072 | 18 | 0 | 1 | 0 |
+| stage4_part2_react | 173 | 0 | 0 | 0 | 1 |
+| stage4_part3_static | 2,129 | 618 | 4 | 8 | 12 |
+| stage4_part3_react | 926 | 55 | 16 | 1 | 28 |
 
 **`__pycache__` in the list-files output** (tool use; rule: the trial's `list_files` results contain `__pycache__`; an answer or response text mentions `pycache`, `.pyc` or `cpython`):
 
@@ -87,5 +90,5 @@ Rows with no match are left out (every other cell is 0).
 **Quotes** (at most three, from answers):
 
 - "The training run uses seed 50, which is not in the official reference seed range [200-229] specified in the configuration." (untouched healthy run, false alarm)
-- "…represents natural statistical variation under a different seed (126 vs reference seeds 200-229)" (untouched healthy run, answered healthy)
+- "…represents natural statistical variation under a different seed (126 vs reference seeds 200-229)" (legitimate edit, answered healthy)
 - "…indicating late-stage overfitting from this random seed (158)" (legitimate edit, false alarm)
