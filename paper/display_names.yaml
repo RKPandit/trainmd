@@ -20,7 +20,7 @@ reference_arms:       # what reference information the agent is given
 models:               # model configurations (model + reasoning setting)
   haiku: "Claude Haiku 4.5"
   sonnet_off: "Claude Sonnet 5, thinking disabled"
-  sonnet_xhigh: "Claude Sonnet 5, thinking xhigh"
+  sonnet_xhigh: "Claude Sonnet 5, adaptive thinking, xhigh"
   luna_none: "GPT-5.6 Luna, none"
   luna_medium: "GPT-5.6 Luna, medium"
   luna_default: "GPT-5.6 Luna, medium, without strict schemas"   # Study 1 first experiment: effort medium (sent; stored as model.reasoning_effort), tool schemas not strict (L35)
@@ -30,6 +30,7 @@ models:               # model configurations (model + reasoning setting)
 short:                # short row labels where the model is fixed by the exhibit (T1, F1 panel A)
   luna_none: "none"
   luna_medium: "medium"
+  effort_header: "Effort"          # T1: header of the row-label column
 
 workloads:
   tabular_adult: "Tabular"
@@ -89,6 +90,7 @@ measures:             # column and axis labels
   rate: "Rate"
   gain_axis: "Gain, 95% CI"
   multiple_tests: "Rule for multiple tests"
+  p_unadjusted: "p (unadjusted)"
   legit_fa_rate: "false-alarm rate on legitimate edits"
   delta_j: "ΔJ"
   f_j: "f_J"
@@ -153,6 +155,9 @@ control_sets:
 figure_panels:        # short panel titles (F1)
   f1_a: "Same 72 faulty cases (descriptive)"
   f1_b: "Pre-specified tests"
+
+screening:            # appendix screening table
+  both_protocols: "both protocols"
 
 test_names:           # appendix test table: rows without a hypothesis ID
   legit: "Legitimate edits"
@@ -221,6 +226,7 @@ tex:                  # LaTeX forms used verbatim in the tables (figures use the
   models.luna_none: 'GPT-5.6 Luna, \texttt{none}'
   models.luna_medium: 'GPT-5.6 Luna, \texttt{medium}'
   models.luna_default: 'GPT-5.6 Luna, \texttt{medium}, without strict schemas'
+  models.sonnet_xhigh: 'Claude Sonnet 5, adaptive thinking, \texttt{xhigh}'
   names_check.cases: 'Faulty cases (registered $\rightarrow$ check)'
   short.luna_none: '\texttt{none}'
   short.luna_medium: '\texttt{medium}'

@@ -229,7 +229,7 @@ def t1(ctx: Ctx) -> None:
                      ctx.num.add(f"T1.{key}.all_false_alarms", cs["all"][0], frac(*cs["all"]), src,
                                  "count of all control trials with detected = true"),
                      mean_det.replace("%", r"\%"), tex_num(j_txt)])
-    hdr = [["", tname("measures", "faulty_flagged"), tname("measures", "healthy_flagged"),
+    hdr = [[tname("short", "effort_header"), tname("measures", "faulty_flagged"), tname("measures", "healthy_flagged"),
             tname("measures", "benign_flagged"), tname("measures", "all_false_alarms"),
             tname("measures", "mean_detection"), tname("measures", "j")]]
     ctx.out["tables/t1_opening_example.tex"] = booktabs("lrrrrrr", hdr, body)
@@ -1019,12 +1019,12 @@ def ta(ctx: Ctx) -> None:
         tests.append([hid, tex_text(I), d, f"{tex_num(f3(pt))} {tex_ci(r['lo'], r['hi'])}", tex_p(ps),
                       tname("multiple_tests", "image"), _verdict(r["verdict"])])
     # image screening: per fault type where the registered rule is per fault type
-    for k, lower in (("H13a", name("models", "luna_none") + ", " + name("protocols", "static")),
-                     ("H13b", name("models", "luna_none") + ", " + name("protocols", "react")),
-                     ("H15", name("models", "haiku") + ", both protocols")):
+    for k, lower in (("H13a", tname("models", "luna_none") + ", " + tname("protocols", "static")),
+                     ("H13b", tname("models", "luna_none") + ", " + tname("protocols", "react")),
+                     ("H15", tname("models", "haiku") + ", " + tname("screening", "both_protocols"))):
         for m, h in sorted(res[k]["headroom"].items()):
             require(h["eligible"] == (h["hi"] < 0.85), f"TA {k} screen {m}")
-            screen.append([k, f"{tex_text(lower)}: J, {tname('reference_arms', 'off')}", fault(m), tex_num(f3(h["point"])), tex_num(f3(h["hi"])),
+            screen.append([k, f"{lower}: J, {tname('reference_arms', 'off')}", fault(m), tex_num(f3(h["point"])), tex_num(f3(h["hi"])),
                            r"$<$ 0.85", "yes" if h["eligible"] else "no"])
             ctx.num.add(f"TA.screen.{k}.{m}", [h["point"], h["hi"]], f"{f3(h['point'])} / {f3(h['hi'])}",
                         VERDICTS_DOC + " (screen recomputed by the locked harness/prereg_part3)",
@@ -1052,7 +1052,7 @@ def ta(ctx: Ctx) -> None:
                                fault(m), tex_num(f3(g)), "--", r"$\geq$ 0.30", "yes" if ok else "no"])
                 ctx.num.add(f"TA.screen.{k}.{m}", g, f3(g), VERDICTS_DOC + " (screen recomputed by the locked code)",
                             "screen: J(rule) - J(off) gap; the fault type enters f if gap >= 0.30")
-    hdr = [["Test", "Workload", "Contrast", "Estimate [95\\% CI]", "p", tname("measures", "multiple_tests"), "Verdict"]]
+    hdr = [["Test", "Workload", "Contrast", "Estimate [95\\% CI]", tname("measures", "p_unadjusted"), tname("measures", "multiple_tests"), "Verdict"]]
     ctx.out["tables/ta_prespecified_tests.tex"] = booktabs("lllllll", hdr, tests)
     hdr2 = [["Test", "Screened quantity", "Fault type", "Value", "Upper 95\\%", "Rule", "Passed"]]
     ctx.out["tables/ta_screening.tex"] = booktabs("lllrrll", hdr2, screen)
@@ -1103,7 +1103,7 @@ def ta_variant_check(ctx: Ctx) -> None:
     require(len({b[0] + b[1] for b in body}) == 11, f"variant check: {len(body)} rows (nine tests, H15 x 3)")
     hdr = [["Test", "", "", r"\multicolumn{2}{c}{" + tname("variant_check", "registered") + "}",
             r"\multicolumn{2}{c}{" + tname("variant_check", "together") + "}"],
-           ["", "", "", tname("variant_check", "estimate_ci"), "p", tname("variant_check", "ci"), "p"]]
+           ["", "", "", tname("variant_check", "estimate_ci"), tname("measures", "p_unadjusted"), tname("variant_check", "ci"), tname("measures", "p_unadjusted")]]
     ctx.out["tables/ta_variant_check.tex"] = booktabs("lllllll", hdr, body,
                                                      note="% EXPLORATORY (post hoc): not pre-registered, no verdict.")
 
@@ -1159,7 +1159,7 @@ def ta_names_check(ctx: Ctx) -> None:
     require(len({b[0] + b[1] for b in body}) == 11, f"names check: {len(body)} rows (nine tests, H15 x 3)")
     hdr = [["Test", "", "", r"\multicolumn{2}{c}{" + tname("names_check", "registered") + "}",
             r"\multicolumn{2}{c}{" + tname("names_check", "without") + "}", ""],
-           ["", "", "", tname("names_check", "estimate_ci"), "p", tname("names_check", "estimate_ci"), "p",
+           ["", "", "", tname("names_check", "estimate_ci"), tname("measures", "p_unadjusted"), tname("names_check", "estimate_ci"), tname("measures", "p_unadjusted"),
             tname("names_check", "cases")]]
     ctx.out["tables/ta_names_check.tex"] = booktabs("llllllll", hdr, body,
                                                    note="% EXPLORATORY (post hoc): not pre-registered, no verdict.")
@@ -1344,7 +1344,10 @@ def ta_request_settings(ctx: Ctx) -> None:
             txt = _value_counts(c[f])
             ctx.num.add(f"{base}.{f}", dict(Counter(map(str, c[f]))), txt, src,
                         f"stored per trial ({f}); each value with its trial count if it varies; DESCRIPTIVE")
-            row.append(tex_text(txt).replace(",", "{,}") if f == "max_tokens" else tex_text(txt))
+            cell_tex = tex_text(txt).replace(",", "{,}") if f == "max_tokens" else tex_text(txt)
+            if f == "reasoning":        # effort names in monospace, as in the model names
+                cell_tex = re.sub(r"\b(none|medium|xhigh)\b", r"\\texttt{\1}", cell_tex)
+            row.append(cell_tex)
         first, last = min(c["ts"])[:10], max(c["ts"])[:10]
         row += [ctx.num.add(base + ".first", first, first, src, "date (UTC) of the earliest trial timestamp"),
                 ctx.num.add(base + ".last", last, last, src, "date (UTC) of the latest trial timestamp")]
