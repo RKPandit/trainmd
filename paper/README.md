@@ -40,6 +40,32 @@ Every table and figure of the paper is built by script; nothing here is hand-edi
   `docs/audits/agent_value_part3.md`, which the exhibits read. T4's tabular block and TA's tabular tests are copied
   from committed reports that were themselves generated from `cases/` or `results/`.
 
+## Numbering in the shortened paper
+
+File names and `numbers.json` prefixes are kept; this is where each exhibit appears in the paper.
+
+| in the paper | file | `numbers.json` prefix |
+|---|---|---|
+| Table 1 | `tables/t1_opening_example.tex` | `T1` |
+| Table 2 | `tables/t2_design.tex` | `T2` |
+| Table 3 | `tables/tm_main_comparison.tex` | `TM` |
+| Table 4 | `tables/t3_statistics.tex` | `T3` |
+| Table 5 | `tables/t4_agent_vs_alarm.tex` | `T4` |
+| Table 6 | `tables/t2_experiments.tex` | `T2.experiments` |
+| Table 7 | `tables/ta_prespecified_tests.tex` | `TA (tests), TA.p, TA.legit` |
+| Table 8 | `tables/ta_screening.tex` | `TA.screen` |
+| Table 9 | `tables/t5_sensitivity.tex` | `T5` |
+| Table 10 | `tables/ta_variant_check.tex` | `TA.variant` |
+| Table 11 | `tables/ta_names_check.tex` | `TA.names` |
+| Table 12 | `tables/ta_seed_leaveout.tex` | `TA.seed` |
+| Table 13 | `tables/t6_protocols.tex` | `T6` |
+| Table 14 | `tables/ta_fraction_of_rule_gain.tex` | `TA.fraction` |
+| Table 15 | `tables/ta_missing_answers.tex` | `TA.missing` |
+| Table 16 | `tables/ta_recovery_strict.tex` | `TA.recovery` |
+| Table 17 | `tables/ta_request_settings.tex` | `TA.request` |
+| Figure 1 | `figures/f1_error_components.{pdf,json}` | `F1A, F1B` |
+| Figure 2 | `figures/f2_grid.{pdf,json}` | `F2` |
+
 ## Layout
 
 Every table is a bare `tabular` (no float, caption, notes or scaling) that fits a 6.5-inch text width without scaling:
