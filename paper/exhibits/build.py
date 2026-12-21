@@ -639,13 +639,11 @@ def tm_main(ctx: Ctx) -> None:
                 + "), 104 controls; harness/prereg_part3.Side")
         ctx.num.add(b + ".faulty_cases", nf, str(nf), src, "faulty cases in the comparison (paired strata)")
         dets, fas = [], []
-        sides = {}
         for side_key, cond, (d, fa, j) in (("luna_none", p3.LUNA_NONE, c["none"]), ("luna_medium", p3.LUNA_MED, c["med"])):
             dets.append(ctx.num.add(f"{b}.detection.{side_key}", d, whole_pct(d), src,
                                     "detection: unweighted mean over fault types of the detection rate on faulty trials, "
                                     "as a whole percentage; " + how0))
             s = p3.Side(ctx.img, cond, {agent}, p3.OFF, set(mechs) if mechs else None)
-            sides[side_key] = s
             ak, an = ctrl_split(counts(s)["c"])["all"]
             require(an == 104 and f3(ak / an) == f3(fa), f"TM {key} {side_key}: alarms {ak}/{an} vs FA {fa}")
             require((ak, an) == desc_alarms(cond, agent, "off"), f"TM {key} {side_key}: alarms vs {DESC_DOC} (3a)")
@@ -1241,6 +1239,80 @@ def ta_names_check(ctx: Ctx) -> None:
                                                    note="% EXPLORATORY (post hoc): not pre-registered, no verdict.")
 
 
+# ---------------------------------------------------------------------------------------------- TA seed leave-out
+SEED_DOC = "docs/audits/stage4_part3_seed_leaveout.md"
+
+
+def ta_seed_leaveout(ctx: Ctx) -> None:
+    """EXPLORATORY appendix table: H13a and H13b leaving out one training seed of the faulty cases at a time
+    (docs/audits/stage4_part3_seed_leaveout.md); the registered row asserted equal to the verdicts."""
+    res = ctx.p3res
+    text = (ROOT / SEED_DOC).read_text()
+    require("EXPLORATORY" in text.splitlines()[0], "seed leave-out: report not EXPLORATORY")
+    t = next(t for t in md_tables(SEED_DOC) if t["header"][0] == "seed left out")
+    tests = ("H13a", "H13b")
+    require(len(t["header"]) == 1 + 5 * len(tests), f"seed leave-out: header {t['header']}")
+    src = SEED_DOC + " (EXPLORATORY)"
+    body, gains = [], {k: {} for k in tests}
+    for r in t["rows"]:
+        label = r[0]
+        reg = label.startswith("none")
+        key = "none" if reg else label
+        require(reg or re.fullmatch(r"\d+", label), f"seed leave-out: row label {label!r}")
+        line1 = [tname("seed_leaveout", "none") if reg else label]
+        line2 = [""]
+        for i, test in enumerate(tests):
+            nf, gain, part, clause, p = r[1 + 5 * i: 6 + 5 * i]
+            g, glo, ghi = parse_val(gain)
+            q, qlo, qhi = parse_val(part)
+            if reg:
+                v = res[test]
+                cl = v["clause"]
+                require((f3(g), f3(glo), f3(ghi)) == (f3(v["delta"]), f3(v["lo"]), f3(v["hi"])),
+                        f"seed leave-out {test}: registered row {gain} != the registered verdict")
+                require((f3(q), f3(qlo), f3(qhi)) == (f3(cl["point"]), f3(cl["lo"]), f3(cl["hi"])),
+                        f"seed leave-out {test}: registered part {part} != the registered clause component")
+                require(p == p_str(v["p"]) and (clause == "yes") == cl["met"],
+                        f"seed leave-out {test}: registered p or clause differs")
+                require(int(nf) == sum(n for m, n in v["clusters"].items() if m != "controls"),
+                        f"seed leave-out {test}: registered faulty cases")
+            else:
+                gains[test][key] = g
+            b = f"TA.seed.{key}.{test}"
+            how = ("EXPLORATORY: GPT-5.6 Luna medium - none, no statistics, registered fault types and seed, B = 10,000, "
+                   + ("all cases (= the registered result)" if reg else f"without every faulty case built on training seed {key}"))
+            ctx.num.add(b + ".faulty_cases", int(nf), nf, src, "faulty cases in the comparison; " + how)
+            ctx.num.add(b + ".gain_j", g, f"{f3(g)} [{f3(glo)}, {f3(ghi)}]", src + ("; = " + VERDICTS_DOC if reg else ""),
+                        "gain in J with its 95% percentile interval; " + how)
+            ctx.num.add(b + ".part", q, f"{f3(q)} [{f3(qlo)}, {f3(qhi)}]", src + ("; = " + VERDICTS_DOC if reg else ""),
+                        ("part from fewer false alarms, FA(none) - FA(medium)" if test == "H13a" else
+                         "part from higher detection, DET(medium) - DET(none)") + ", with its 95% interval; " + how)
+            ctx.num.add(b + ".clause_holds", clause.strip("*") == "yes", clause.strip("*"), src,
+                        "NOT PRINTED: the registered clause rule (part's lower bound > 0 and part >= 0.5 x gain); " + how)
+            ctx.num.add(b + ".p", None if p.startswith("<") else float(p), p, src,
+                        "NOT PRINTED: two-sided bootstrap p of the gain in J; " + how)
+            line1 += [nf, tex_num(f3(g)), tex_num(f3(q))]
+            line2 += ["", tex_ci(glo, ghi), tex_ci(qlo, qhi)]
+        body += [line1, line2]
+        if reg:
+            body.append("midrule")
+    require(len(gains["H13a"]) == 6, f"seed leave-out: {len(gains['H13a'])} seeds")
+    for test in tests:
+        lo_s = min(gains[test], key=gains[test].get)
+        hi_s = max(gains[test], key=gains[test].get)
+        for which, sk in (("smallest", lo_s), ("largest", hi_s)):
+            ctx.num.add(f"TA.seed.{which}_gain.{test}", gains[test][sk], f"{f3(gains[test][sk])} (seed {sk} left out)",
+                        src, f"NOT PRINTED: the {which} gain in J over the six runs that leave one seed out")
+    sl = lambda k: tname("seed_leaveout", k)  # noqa: E731
+    hdr = [["", r"\multicolumn{3}{c}{" + sl("h13a") + "}", r"\multicolumn{3}{c}{" + sl("h13b") + "}"]]
+    hdr += stack([hl("seed_leaveout", "seed"), hl("seed_leaveout", "faulty"), hl("seed_leaveout", "gain"),
+                  hl("seed_leaveout", "part_fa"), hl("seed_leaveout", "faulty"), hl("seed_leaveout", "gain"),
+                  hl("seed_leaveout", "part_det")])
+    ctx.out["tables/ta_seed_leaveout.tex"] = booktabs("@{}lcccccc@{}", hdr, body,
+                                                     cmidrules=[r"\cmidrule(lr){2-4}", r"\cmidrule(lr){5-7}"],
+                                                     note="% EXPLORATORY (post hoc): not pre-registered, no verdict.")
+
+
 # ---------------------------------------------------------------------------------------------- TA recovery strict
 # (experiment, display key, sweep, source report, the report's row label, condition_of label)
 RECOVERY_ROWS = [
@@ -1446,13 +1518,13 @@ def ta_request_settings(ctx: Ctx) -> None:
 
 # ---------------------------------------------------------------------------------------------- driver
 EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, tm_main, t4, t5, t6, ta, ta_fraction, ta_variant_check, ta_missing_answers,
-            ta_request_settings, ta_names_check, ta_recovery_strict]
+            ta_request_settings, ta_names_check, ta_recovery_strict, ta_seed_leaveout]
 # The request-settings table must print the API model IDs as requested and as returned (author's decision, 2026-12-20):
 # that ONE file is exempt from the model-name pattern only; every other check still applies to it.
 SCAN_ALSO_ALLOWED = {"tables/ta_request_settings.tex": (r"claude-|gpt-\d",)}
 APPENDIX_FILES = {"tables/ta_prespecified_tests.tex", "tables/ta_screening.tex", "tables/ta_fraction_of_rule_gain.tex",
                   "tables/ta_variant_check.tex", "tables/ta_missing_answers.tex", "tables/ta_request_settings.tex",
-                  "tables/ta_names_check.tex", "tables/ta_recovery_strict.tex"}
+                  "tables/ta_names_check.tex", "tables/ta_recovery_strict.tex", "tables/ta_seed_leaveout.tex"}
 
 
 def build(data_root: Path) -> dict[str, str]:

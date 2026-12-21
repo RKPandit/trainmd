@@ -215,6 +215,16 @@ names_check:          # appendix table (EXPLORATORY): without the 36 neutral-nam
   estimate_ci: "Estimate [95% CI]"
   cases: "Faulty cases (registered → check)"
 
+seed_leaveout:        # appendix table (EXPLORATORY): leave one training seed of the faulty cases out
+  none: "none (as registered)"
+  h13a: "Static review (H13a)"
+  h13b: "Tool use (H13b)"
+  seed: "Seed left out"
+  faulty: "Faulty cases"
+  gain: "Gain in J [95% CI]"
+  part_fa: "Part from fewer false alarms [95% CI]"
+  part_det: "Part from higher detection [95% CI]"
+
 recovery_strict:      # appendix table (DESCRIPTIVE): verified recovery with and without repairs recovered from text
   experiment: "Experiment"
   configuration: "Model configuration"
@@ -288,6 +298,11 @@ header_lines:         # LaTeX, used verbatim: multi-line forms of long column he
   request.strict: ["Strict", "tool", "schema"]
   request.max_tokens: ["Maximum", "output", "tokens"]
   request.temperature: ["Temper-", "ature"]
+  seed_leaveout.seed: ["Seed", "left out"]
+  seed_leaveout.faulty: ["Faulty", "cases"]
+  seed_leaveout.gain: ["Gain in J", "[95\\% CI]"]
+  seed_leaveout.part_fa: ["Part from fewer", "false alarms"]
+  seed_leaveout.part_det: ["Part from higher", "detection"]
 
 tex:                  # LaTeX forms used verbatim in the tables (figures use the plain names above)
   models.gpt6_luna_medium: 'GPT-6 Luna, \texttt{medium}'
