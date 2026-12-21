@@ -48,6 +48,26 @@ def tname(section: str, key: str) -> str:
     return override if override is not None else tex_text(name(section, key))
 
 
+def hl(section: str, key: str) -> list[str]:
+    """A column header as its lines: the LaTeX lines under `header_lines` in the names file (used verbatim) if given,
+    else the one-line label (tname)."""
+    lines = (names().get("header_lines") or {}).get(f"{section}.{key}")
+    return list(lines) if lines else [tname(section, key)]
+
+
+def stack(cols: list) -> list[list[str]]:
+    """Header rows from per-column labels (a string or a list of lines), bottom-aligned."""
+    cols = [[c] if isinstance(c, str) else list(c) for c in cols]
+    n = max(len(c) for c in cols)
+    cols = [[""] * (n - len(c)) + c for c in cols]
+    return [[c[i] for c in cols] for i in range(n)]
+
+
+def group_row(text: str, ncols: int, style: str = "textit") -> str:
+    """A group header row spanning the whole table (raw LaTeX row for `booktabs`)."""
+    return f"\\multicolumn{{{ncols}}}{{@{{}}l}}{{\\{style}{{{text}}}}} \\\\"
+
+
 # ---------------------------------------------------------------------------------------------- data
 class Data:
     """Read-only access to the local releases (records attached by harness.sweep_stats, exploratory excluded)."""

@@ -106,6 +106,9 @@ design:               # T2 row labels (t2_design, t2_experiments)
   configs: "Model configurations"
   configs_lc: "model configurations"
   arms_lc: "statistics conditions"
+  arms: "Statistics conditions"
+  all_arms: "all three"            # the three statistics conditions (No statistics, Statistics, Statistics and rule)
+  per_case_uc: "Trials per case"
   per_case: "trials per case"
   workload: "Workload"
   no_controls: "no controls"
@@ -156,8 +159,32 @@ figure_panels:        # short panel titles (F1)
   f1_a: "Same 72 faulty cases (descriptive)"
   f1_b: "Pre-specified tests"
 
+t3:                   # T3 column sub-headers (the caption names the statistics condition)
+  without: "without"
+  with: "with"
+
 screening:            # appendix screening table
   both_protocols: "both protocols"
+  less_reasoning: "Less-reasoning side"
+  "yes": "yes"
+  "no": "no"
+
+studies:              # group header rows of the appendix test and screening tables
+  study1: "Study 1 (tabular workload)"
+  study2: "Study 2 (image workload)"
+
+ta_tests:             # appendix test table: column headers
+  test: "Test"
+  contrast: "Contrast"
+  estimate: "Estimate [95% CI]"
+  verdict: "Verdict"
+
+ta_screen:            # appendix screening table: column headers
+  row: "Fault type or configuration"
+  value: "Value"
+  upper: "Upper 95%"
+  rule: "Rule"
+  passed: "Passed"
 
 test_names:           # appendix test table: rows without a hypothesis ID
   legit: "Legitimate edits"
@@ -168,6 +195,13 @@ multiple_tests:       # appendix test table: the pre-specified rule for multiple
   legit: "Holm over four tests"
   h11_h12: "Holm over the testable tests"
   image: "Holm over nine tests"
+
+multiple_tests_code:  # appendix test table: the code printed for each rule for multiple tests (the caption explains them)
+  h9: "A"
+  h10: "B"
+  legit: "C"
+  h11_h12: "D"
+  image: "E"
 
 variant_check:        # appendix table (EXPLORATORY): naming variants drawn together
   registered: "As registered"
@@ -217,6 +251,43 @@ verdicts:
   "REFUTING (shown small)": "Refuting (shown small)"
   "REFUTING (opposite direction)": "Refuting (opposite direction)"
   REFUTING: "Refuting"
+
+header_lines:         # LaTeX, used verbatim: multi-line forms of long column headers (keep in step with the labels above)
+  short.effort_header: ["Effort"]
+  measures.faulty_flagged: ["Faulty trials", "flagged"]
+  measures.healthy_flagged: ["Untouched healthy", "runs flagged"]
+  measures.benign_flagged: ["Legitimate", "edits flagged"]
+  measures.all_false_alarms: ["All false", "alarms"]
+  measures.mean_detection: ["Mean", "detection"]
+  measures.false_alarm: ["False", "alarms"]
+  measures.names_fault: ["Correct", "identification"]
+  measures.verified_repair: ["Verified", "recovery"]
+  experiments.study1_first: ["Study 1,", "first experiment"]
+  experiments.study1_second: ["Study 1,", "second experiment"]
+  measures.p_unadjusted: ["p", "(unadjusted)"]
+  measures.multiple_tests: ["Rule for", "multiple", "tests"]
+  ta_tests.estimate: ["Estimate", "[95\\% CI]"]
+  ta_screen.row: ["Fault type or", "configuration"]
+  ta_screen.upper: ["Upper", "95\\%"]
+  fraction_table.protocols: ["Protocol(s)"]
+  fraction_table.qualified: ["Fault types", "that qualified"]
+  fraction_table.share: ["Share", "[95\\% CI]"]
+  variant_check.estimate_ci: ["Estimate", "[95\\% CI]"]
+  names_check.estimate_ci: ["Estimate", "[95\\% CI]"]
+  names_check.cases: ["Faulty cases", "(registered", "$\\rightarrow$ check)"]
+  recovery_strict.configuration: ["Model configuration"]
+  recovery_strict.verified: ["Verified", "recovery"]
+  recovery_strict.structured: ["Repair field", "only"]
+  recovery_strict.folded: ["Repairs recovered", "from text"]
+  missing.faulty: ["Faulty-case", "trials"]
+  missing.control: ["Control", "trials"]
+  missing.without: ["without a", "usable answer"]
+  missing.configuration: ["Model configuration"]
+  request.requested: ["Model", "requested"]
+  request.reasoning: ["Reasoning or", "thinking setting"]
+  request.strict: ["Strict", "tool", "schema"]
+  request.max_tokens: ["Maximum", "output", "tokens"]
+  request.temperature: ["Temper-", "ature"]
 
 tex:                  # LaTeX forms used verbatim in the tables (figures use the plain names above)
   models.gpt6_luna_medium: 'GPT-6 Luna, \texttt{medium}'
