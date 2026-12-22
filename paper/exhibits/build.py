@@ -549,7 +549,7 @@ def t3(ctx: Ctx) -> None:
             r"\multicolumn{2}{c}{" + tname("measures", "j") + "}", tname("measures", "gain_j"),
             r"\multicolumn{2}{c}{" + tname("measures", "false_alarm") + "}"],
            ["", off, sts, off, sts, "[95\\% CI]", off, sts]]
-    ctx.out["tables/t3_statistics.tex"] = booktabs("@{}>{\\raggedright\\arraybackslash}p{2.9cm}rrrrcrr@{}", hdr, body,
+    ctx.out["tables/t3_statistics.tex"] = booktabs("@{}>{\\raggedright\\arraybackslash}p{3.4cm}rrrrcrr@{}", hdr, body,
                                                    cmidrules=[r"\cmidrule(lr){2-3}", r"\cmidrule(lr){4-5}",
                                                               r"\cmidrule(lr){7-8}"])
 
@@ -799,7 +799,7 @@ def t4(ctx: Ctx) -> None:
         if w == "tabular_adult":
             body.append("midrule")
     hdr = stack([""] + [hl("measures", c[0]) for c in T4_COLS])
-    ctx.out["tables/t4_agent_vs_alarm.tex"] = booktabs("@{}>{\\raggedright\\arraybackslash}p{3.1cm}rrlrr@{}", hdr, body)
+    ctx.out["tables/t4_agent_vs_alarm.tex"] = booktabs("@{}lrrlrr@{}", hdr, body)
 
 
 # ---------------------------------------------------------------------------------------------- T5
@@ -1089,7 +1089,7 @@ def ta(ctx: Ctx) -> None:
         body.append([r[0], r[2], r[3], r[4], code[r[5]] if r[5] else "", r[6]])
     hdr = stack([hl("ta_tests", "test"), hl("ta_tests", "contrast"), hl("ta_tests", "estimate"),
                  hl("measures", "p_unadjusted"), hl("measures", "multiple_tests"), hl("ta_tests", "verdict")])
-    ctx.out["tables/ta_prespecified_tests.tex"] = booktabs("@{}>{\\raggedright\\arraybackslash}p{1.25cm}>{\\raggedright\\arraybackslash}p{4.5cm}lllr@{}", hdr, body)
+    ctx.out["tables/ta_prespecified_tests.tex"] = booktabs("@{}>{\\raggedright\\arraybackslash}p{1.45cm}>{\\raggedright\\arraybackslash}p{4.5cm}lllr@{}", hdr, body)
     ctx.out["tables/ta_screening.tex"] = booktabs("@{}lrrll@{}", stack(
         [hl("ta_screen", k) for k in ("row", "value", "upper", "rule", "passed")]), screening_rows(screen))
 
@@ -1502,7 +1502,7 @@ def ta_request_settings(ctx: Ctx) -> None:
                         f"stored per trial ({f}); each value with its trial count if it varies; DESCRIPTIVE")
             cell_tex = tex_text(txt).replace(",", "{,}") if f == "max_tokens" else tex_text(txt)
             if f == "reasoning":        # effort names in monospace, as in the model names
-                cell_tex = re.sub(r"\b(none|medium|xhigh)\b", r"\\texttt{\1}", cell_tex)
+                cell_tex = re.sub(r"\b(none|medium|xhigh|high)\b", r"\\texttt{\1}", cell_tex)
             if f in printed:
                 row.append(cell_tex)
         first, last = min(c["ts"])[:10], max(c["ts"])[:10]

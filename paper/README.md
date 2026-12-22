@@ -75,6 +75,11 @@ the main-text tables at `\small`, the appendix tables at `\footnotesize` (most a
 `display_names.yaml`); experiments, studies and tests are group header rows. In the appendix test table the rule for
 multiple tests prints as a code A–E (`multiple_tests_code`; the full rules are under `multiple_tests`).
 
+The width was checked by compiling every table with pdflatex and `tmlr.sty`; height is not part of the rule. At
+`\footnotesize`, `ta_prespecified_tests.tex` (about 719 pt) and `ta_screening.tex` (about 596 pt) are taller than one
+page together with their captions. The paper's LaTeX handles this (the first breaks across two pages, the second is set
+with tighter rows); the files stay plain tabulars.
+
 ## Number formats
 
 Detection, "Correct identification" and "Verified recovery" print as percentages with one decimal; false alarms as counts
