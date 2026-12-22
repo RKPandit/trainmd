@@ -21,8 +21,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from paper.exhibits.common import (PAPER, ROOT, Data, Numbers, booktabs, close, count_from_rate, f3, md_row,
-                                   md_tables, name, parse_val, pct, require, same3, scan, tex_ci, tex_num, tex_pct,
+from paper.exhibits.common import (PAPER, ROOT, Data, Numbers, booktabs, close, count_from_rate, f3, group_row, hl,
+                                   md_row, md_tables, name, names, parse_val, stack, pct, require, same3, scan, tex_ci, tex_num, tex_pct,
                                    tex_text, tname, val_str)
 
 from harness import prereg_part3 as p3  # noqa: E402
@@ -229,10 +229,9 @@ def t1(ctx: Ctx) -> None:
                      ctx.num.add(f"T1.{key}.all_false_alarms", cs["all"][0], frac(*cs["all"]), src,
                                  "count of all control trials with detected = true"),
                      mean_det.replace("%", r"\%"), tex_num(j_txt)])
-    hdr = [["", tname("measures", "faulty_flagged"), tname("measures", "healthy_flagged"),
-            tname("measures", "benign_flagged"), tname("measures", "all_false_alarms"),
-            tname("measures", "mean_detection"), tname("measures", "j")]]
-    ctx.out["tables/t1_opening_example.tex"] = booktabs("lrrrrrr", hdr, body)
+    hdr = stack([hl("short", "effort_header")] + [hl("measures", k) for k in (
+        "faulty_flagged", "healthy_flagged", "benign_flagged", "all_false_alarms", "mean_detection", "j")])
+    ctx.out["tables/t1_opening_example.tex"] = booktabs("@{}lrrrrrr@{}", hdr, body)
 
 
 # ---------------------------------------------------------------------------------------------- T2
@@ -316,7 +315,7 @@ def t2(ctx: Ctx) -> None:
         body.append([tname("design", label_key)] + [ctx.num.add(f"T2.{w}.{label_key}", d[w][field], str(d[w][field]),
                                                                 src[w], how) for w in wl])
     hdr = [[""] + [tname("workloads", w) for w in wl]]
-    ctx.out["tables/t2_design.tex"] = booktabs("lll", hdr, body)
+    ctx.out["tables/t2_design.tex"] = booktabs("@{}lrr@{}", hdr, body)
 
 
 def t2_experiments(ctx: Ctx) -> None:
@@ -331,8 +330,10 @@ def t2_experiments(ctx: Ctx) -> None:
                     "protocols, exploratory cells excluded") for k in keys])
 
     def arms_cell(k, agent):
-        a = d[k]["arms"].get(agent, set())
-        return ", ".join(tname("reference_arms", x) for x in ("off", "stats", "rule") if x in {y.split(".")[0] for y in a}) or "--"
+        a = {y.split(".")[0] for y in d[k]["arms"].get(agent, set())}
+        if a == {"off", "stats", "rule"}:
+            return tname("design", "all_arms")
+        return ", ".join(tname("reference_arms", x) for x in ("off", "stats", "rule") if x in a) or "--"
 
     def reps_cell(k, agent):
         parts = []
@@ -348,17 +349,37 @@ def t2_experiments(ctx: Ctx) -> None:
         return ", ".join(parts)
 
     for agent in ("static", "react"):
+        body.append(group_row(tname("protocols", agent), 1 + len(keys)))
         if agent == "react":
-            body.append([f"{tname('protocols', agent)}: {tname('design', 'configs_lc')}"] + [
+            body.append(["\\quad " + tname("design", "configs")] + [
                 ctx.num.add(f"T2.experiments.{k}.react.configs", len(d[k]["confs_by_agent"].get("react", ())),
                             str(len(d[k]["confs_by_agent"].get("react", ()))), src[k],
                             "count of distinct model configurations run in the tool-use protocol") for k in keys])
-        body.append([f"{tname('protocols', agent)}: {tname('design', 'arms_lc')}"] + [arms_cell(k, agent) for k in keys])
-        body.append([f"{tname('protocols', agent)}: {tname('design', 'per_case')}"] + [reps_cell(k, agent) for k in keys])
+        body.append(["\\quad " + tname("design", "arms")] + [arms_cell(k, agent) for k in keys])
+        body.append(["\\quad " + tname("design", "per_case_uc")] + [reps_cell(k, agent) for k in keys])
+    body.append("midrule")
     body.append([tname("design", "trials")] + [
         ctx.num.add(f"T2.experiments.{k}.trials", d[k]["trials"], f"{d[k]['trials']:,}", src[k],
                     "count of trial records included in the analysis (exploratory trials excluded); equals the "
                     "planned cells minus the exploratory ones").replace(",", "{,}") for k in keys])
+    # dates of the first and last trial: one row each, as every model configuration of an experiment shares them
+    ts = defaultdict(lambda: defaultdict(list))
+    for k, _s, r in _experiment_records(ctx):
+        t = (r.get("environment") or {}).get("timestamp_utc")
+        require(t, f"T2 experiments {k}: a trial has no timestamp")
+        ts[k][model_key(r)].append(t)
+    for which, fn in (("first", min), ("last", max)):
+        row = [tname("request", which)]
+        for k in keys:
+            per = {mk: fn(v)[:10] for mk, v in ts[k].items()}
+            require(len(set(per.values())) == 1, f"T2 experiments {k}: {which} trial date differs by configuration {per}")
+            day = next(iter(per.values()))
+            row.append(ctx.num.add(f"T2.experiments.{k}.{which}_trial", day, day,
+                                   "results_release/{" + ",".join(next(sw for kk, sw, _w in EXPERIMENTS if kk == k))
+                                   + "} (trials)", f"date (UTC) of the {'earliest' if which == 'first' else 'latest'} "
+                                   "trial timestamp (environment.timestamp_utc); the same for every model configuration "
+                                   "of the experiment (asserted)"))
+        body.append(row)
     s1 = d["study1_first"]["trials"] + d["study1_second"]["trials"]
     tab = _design(ctx, TABULAR, "tabular")["trials"]
     require(s1 == tab, f"T2 experiments: Study 1 trials {s1} != tabular total {tab}")
@@ -368,8 +389,8 @@ def t2_experiments(ctx: Ctx) -> None:
         ctx.num.add(f"T2.experiments.{k}.exploratory_excluded", d[k]["n_exploratory"], str(d[k]["n_exploratory"]), src[k],
                     "NOT PRINTED: exploratory trial records excluded from every analysis (Study 1 first experiment: "
                     "tool-use trials with the reasoning not passed back)")
-    hdr = [[""] + [tname("experiments", k) for k in keys]]
-    ctx.out["tables/t2_experiments.tex"] = booktabs("llll", hdr, body)
+    hdr = stack([""] + [hl("experiments", k) for k in keys])
+    ctx.out["tables/t2_experiments.tex"] = booktabs("@{}llll@{}", hdr, body)
 
 
 # ---------------------------------------------------------------------------------------------- F1
@@ -523,12 +544,151 @@ def t3(ctx: Ctx) -> None:
                                      "and 104 controls (committed descriptive report)")), "--", "--",
                  ctx.num.add("T3.range_alarm.false_alarms", kb, frac(kb, 104), AV3 + " (iii)",
                              "range alarm: flagged controls; the committed 3-decimal rate x 104 controls (unique count)")])
-    off, sts = tname("reference_arms", "off"), tname("reference_arms", "stats")
+    off, sts = tname("t3", "without"), tname("t3", "with")
     hdr = [["", r"\multicolumn{2}{c}{" + tname("measures", "detection") + "}",
-            r"\multicolumn{2}{c}{" + tname("measures", "j") + "}", tname("measures", "gain_j") + " [95\\% CI]",
+            r"\multicolumn{2}{c}{" + tname("measures", "j") + "}", tname("measures", "gain_j"),
             r"\multicolumn{2}{c}{" + tname("measures", "false_alarm") + "}"],
-           ["", off, sts, off, sts, "", off, sts]]
-    ctx.out["tables/t3_statistics.tex"] = booktabs("lrrrrlrr", hdr, body)
+           ["", off, sts, off, sts, "[95\\% CI]", off, sts]]
+    ctx.out["tables/t3_statistics.tex"] = booktabs("@{}>{\\raggedright\\arraybackslash}p{3.4cm}rrrrcrr@{}", hdr, body,
+                                                   cmidrules=[r"\cmidrule(lr){2-3}", r"\cmidrule(lr){4-5}",
+                                                              r"\cmidrule(lr){7-8}"])
+
+
+def _script(name: str):
+    """Import a committed analysis script from scripts/ (not a package) without copying its code."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"_scripts_{name}", ROOT / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def whole_pct(x: float) -> str:
+    """A rate as a whole percentage, rounded half up ('71%')."""
+    from decimal import ROUND_HALF_UP, Decimal
+    return f"{Decimal(repr(100 * x)).quantize(Decimal(1), rounding=ROUND_HALF_UP)}%"
+
+
+def desc_alarms_by_kind(cond, agent: str, arm: str) -> dict:
+    """{healthy, benign: (alarms, controls)} from section 3a of the descriptive report (benign = both benign forms)."""
+    t = next(t for t in md_tables(DESC_DOC) if t["header"][:4] == ["condition", "agent", "arm", "healthy"])
+    row = next(dict(zip(t["header"], r)) for r in t["rows"] if r[:3] == [DESC_LABEL[cond], agent, arm])
+
+    def kn(cell):
+        k, n = re.match(r"(\d+)/(\d+)", cell).groups()
+        return int(k), int(n)
+    v, a = kn(row["benign, value changed"]), kn(row["benign, key added"])
+    return {"healthy": kn(row["healthy"]), "benign": (v[0] + a[0], v[1] + a[1])}
+
+
+# (row key, protocol, fault set: None = the four non-crash fault types, registered test or None)
+TM_ROWS = [("static_noncrash", p3.STATIC, None, "H13a"), ("react_silent", p3.REACT, SILENT, "H13b"),
+           ("react_noncrash", p3.REACT, None, None)]
+
+
+def tm_main(ctx: Ctx) -> None:
+    """Main comparison (paper Table 3): GPT-5.6 Luna medium - none, no statistics, Study 2. Registered quantities
+    asserted against the verdicts; every value computed by scripts/part3_sensitivity.py (imported) and asserted
+    against docs/audits/stage4_part3_sensitivity.md."""
+    sens = _script("part3_sensitivity")
+    tabs = {t["headings"][-1]: t for t in md_tables(SENS_DOC)}
+    res = ctx.p3res
+    body = []
+    dag = r"$^\dagger$"
+    for key, agent, mechs, test in TM_ROWS:
+        c = sens.cell(ctx.img, agent, list(mechs) if mechs else None, False)
+        label_f = "silent (72)" if mechs else "non-crash (108)"
+        rep = next(r for r in tabs["Static agent" if agent == p3.STATIC else "ReAct agent"]["rows"]
+                   if r[0].startswith(label_f) and r[1] == "all (104)")
+        require(("as registered" in rep[0]) == (test is not None), f"TM {key}: registered marker in {SENS_DOC}")
+        n0 = [x.strip() for x in rep[2].split("/")]
+        n1 = [x.strip() for x in rep[3].split("/")]
+        for (d, fa, j), want, side in ((c["none"], n0, "none"), (c["med"], n1, "medium")):
+            same3(d, want[0], f"TM {key} {side} detection vs {SENS_DOC}")
+            same3(fa, want[1], f"TM {key} {side} false alarms vs {SENS_DOC}")
+            same3(j, want[2], f"TM {key} {side} J vs {SENS_DOC}")
+        gain = c["dJ"]
+        det = c["dDET"]
+        fewer = (-c["dFA"][0], -c["dFA"][2], -c["dFA"][1])     # none - medium: positive = fewer false alarms
+        for got, cell, what in ((gain, rep[4], "gain in J"), (det, rep[5], "part from higher detection")):
+            pt, lo, hi = parse_val(cell)
+            require((f3(got[0]), f3(got[1]), f3(got[2])) == (f3(pt), f3(lo), f3(hi)),
+                    f"TM {key} {what}: computed {got} != {SENS_DOC} {cell}")
+        pt, lo, hi = parse_val(rep[6])
+        require((f3(fewer[0]), f3(fewer[1]), f3(fewer[2])) == (f3(-pt), f3(-hi), f3(-lo)),
+                f"TM {key} part from fewer false alarms: computed {fewer} != -({rep[6]}) in {SENS_DOC}")
+        nf = sum(v for k, v in c["clusters"].items() if k != "controls")
+        require(c["clusters"]["controls"] == 104, f"TM {key}: {c['clusters']['controls']} controls")
+        registered = set()
+        if test:
+            r = res[test]
+            require((f3(r["delta"]), f3(r["lo"]), f3(r["hi"])) == tuple(f3(x) for x in gain),
+                    f"TM {key}: gain in J != registered {test}")
+            cl = r["clause"]
+            comp = fewer if cl["component"] == "FA" else det
+            require((f3(cl["point"]), f3(cl["lo"]), f3(cl["hi"])) == tuple(f3(x) for x in comp),
+                    f"TM {key}: {cl['name']} component != registered {test}")
+            require(sum(v for k, v in r["clusters"].items() if k != "controls") == nf, f"TM {key}: faulty cases")
+            registered = {"gain_j", "part_fewer_false_alarms" if cl["component"] == "FA" else "part_higher_detection"}
+        src_rel = f"results_release/{'stage4_part3_static' if agent == p3.STATIC else 'stage4_part3_react'} (trials)"
+        src = src_rel + "; computed by scripts/part3_sensitivity.py (imported), checked against " + SENS_DOC
+        src_reg = src + " and " + VERDICTS_DOC + f" (registered {test})"
+        b = f"TM.{key}"
+        how0 = (f"GPT-5.6 Luna, no statistics, {nf} faulty cases ("
+                + ("data leakage + metric inflation" if mechs else "the four non-crash fault types")
+                + "), 104 controls; harness/prereg_part3.Side")
+        ctx.num.add(b + ".faulty_cases", nf, str(nf), src, "faulty cases in the comparison (paired strata)")
+        dets, fas = [], []
+        for side_key, cond, (d, fa, j) in (("luna_none", p3.LUNA_NONE, c["none"]), ("luna_medium", p3.LUNA_MED, c["med"])):
+            dets.append(ctx.num.add(f"{b}.detection.{side_key}", d, whole_pct(d), src,
+                                    "detection: unweighted mean over fault types of the detection rate on faulty trials, "
+                                    "as a whole percentage; " + how0))
+            s = p3.Side(ctx.img, cond, {agent}, p3.OFF, set(mechs) if mechs else None)
+            ak, an = ctrl_split(counts(s)["c"])["all"]
+            require(an == 104 and f3(ak / an) == f3(fa), f"TM {key} {side_key}: alarms {ak}/{an} vs FA {fa}")
+            require((ak, an) == desc_alarms(cond, agent, "off"), f"TM {key} {side_key}: alarms vs {DESC_DOC} (3a)")
+            ctx.num.add(f"{b}.false_alarms.{side_key}", [ak, an], str(ak), src + " and " + DESC_DOC + " (3a)",
+                        "flagged control trials out of 104 (one trial per control case), no statistics")
+            fas.append(str(ak))
+
+        def two(val, kind):
+            regd = kind in registered
+            k = f"{b}.{kind}"
+            ctx.num.add(k, val[0], f"{f3(val[0])} [{f3(val[1])}, {f3(val[2])}]" + ("†" if regd else ""),
+                        src_reg if regd else src,
+                        {"gain_j": "J(medium) - J(none), J = detection - false-alarm rate",
+                         "part_higher_detection": "detection(medium) - detection(none)",
+                         "part_fewer_false_alarms": "false-alarm rate(none) - false-alarm rate(medium)"}[kind]
+                        + "; paired case bootstrap stratified by fault type and control type, B = 10,000, seed "
+                        + ("20261001 (registered H13a)" if agent == p3.STATIC else "20261002 (registered H13b)")
+                        + ", 95% percentile interval; " + how0
+                        + ("; DAGGER: a registered quantity" if regd else "; EXPLORATORY" if not test else ""))
+            return tex_num(f3(val[0])) + (dag if regd else ""), tex_ci(val[1], val[2])
+        g, dd, ff = two(gain, "gain_j"), two(det, "part_higher_detection"), two(fewer, "part_fewer_false_alarms")
+        arrow = r" $\rightarrow$ "
+        lab = names()["main_comparison"]["rows"][key]
+        l1, l2 = (tex_text(x.format(n=nf)) for x in lab)
+        body.append([l1, arrow.join(x.replace("%", r"\%") for x in dets), arrow.join(fas), g[0], dd[0], ff[0]])
+        body.append([l2, "", "", g[1], dd[1], ff[1]])
+        if key != TM_ROWS[-1][0]:
+            body.append("addlinespace")
+    # false alarms by kind of control (not printed; cited in the caption), from the descriptive report's section 3a
+    for agent in (p3.STATIC, p3.REACT):
+        for side_key, cond in (("luna_none", p3.LUNA_NONE), ("luna_medium", p3.LUNA_MED)):
+            s = p3.Side(ctx.img, cond, {agent}, p3.OFF)
+            cs = ctrl_split(counts(s)["c"])
+            want = desc_alarms_by_kind(cond, agent, "off")
+            for kind in ("healthy", "benign"):
+                require(cs[kind] == want[kind], f"TM false alarms by kind {agent} {side_key} {kind}: {cs[kind]} != {want[kind]}")
+                ctx.num.add(f"TM.false_alarms_by_kind.{agent}.{side_key}.{kind}", list(cs[kind]), frac(*cs[kind]),
+                            f"results_release/stage4_part3_{agent} (trials); checked against {DESC_DOC} (3a)",
+                            "NOT PRINTED (cited in the caption): flagged control trials / control trials of this kind "
+                            "(healthy = untouched healthy runs; benign = legitimate edits, both forms), no statistics")
+    mc = lambda k: tname("main_comparison", k)  # noqa: E731
+    hdr = [["", r"\multicolumn{2}{c}{" + tname("short", "luna_none") + r" $\rightarrow$ " + tname("short", "luna_medium")
+            + "}", mc("gain_j"), mc("part_det_1"), mc("part_fa_1")],
+           ["", mc("detection"), mc("false_alarms"), "", mc("part_det_2"), mc("part_fa_2")]]
+    ctx.out["tables/tm_main_comparison.tex"] = booktabs("@{}lccccc@{}", hdr, body, cmidrules=[r"\cmidrule(lr){2-3}"])
 
 
 def ta_fraction(ctx: Ctx) -> None:
@@ -557,9 +717,9 @@ def ta_fraction(ctx: Ctx) -> None:
                                          f"registered H16: f_J = (J_stats - J_off)/(J_rule - J_off), {key}, static")) + " "
                      + ctx.num.add(f"TA.fraction.image.{key}_ci", [r["lo"], r["hi"]], tex_ci(r["lo"], r["hi"]), VERDICTS_DOC,
                                    "registered H16 95% interval")])
-    hdr = [[tname("fraction_table", k) for k in ("workload", "protocols", "configuration", "measure", "qualified")]
-           + [tname("fraction_table", "share")]]
-    ctx.out["tables/ta_fraction_of_rule_gain.tex"] = booktabs("lllllr", hdr, body)
+    hdr = stack([hl("fraction_table", k) for k in ("workload", "protocols", "configuration", "measure", "qualified",
+                                                    "share")])
+    ctx.out["tables/ta_fraction_of_rule_gain.tex"] = booktabs("@{}l>{\\raggedright\\arraybackslash}p{1.9cm}>{\\raggedright\\arraybackslash}p{2.3cm}l>{\\raggedright\\arraybackslash}p{3.6cm}l@{}", hdr, body)
 
 
 # ---------------------------------------------------------------------------------------------- T4
@@ -590,7 +750,7 @@ def t4(ctx: Ctx) -> None:
     body = []
     for w, rows in blocks.items():
         n_ctrl = 104 if w == "image_fmnist" else 92
-        body.append([r"\multicolumn{6}{l}{\textit{" + tname("workloads", w) + "}}"])
+        body.append(group_row(tname("workloads", w), 6))
         for key, rel, first in rows:
             heading = "(iv)" if rel == AV3 else None
             r = md_row(rel, first, heading=heading, header_has="identification (by mechanism)")
@@ -598,7 +758,7 @@ def t4(ctx: Ctx) -> None:
                 r2 = md_row(AV2, first, header_has="identification (by mechanism)")
                 require(all(r[c[1].format(n=92)] == r2[c[1].format(n=92)] for c in T4_COLS),
                         f"T4 tabular {key}: {AV1} and {AV2} differ")
-            row = ["\\quad " + (tname("baselines", key) if key.startswith("b") else tname("models", key))]
+            row = [tname("baselines", key) if key.startswith("b") else tname("models", key)]
             for col, col_tpl in T4_COLS:
                 col_name = col_tpl.format(n=n_ctrl)
                 cell = r[col_name]
@@ -638,8 +798,8 @@ def t4(ctx: Ctx) -> None:
             body.append(row)
         if w == "tabular_adult":
             body.append("midrule")
-    hdr = [[""] + [tname("measures", c[0]) for c in T4_COLS]]
-    ctx.out["tables/t4_agent_vs_alarm.tex"] = booktabs("lrrlrr", hdr, body)
+    hdr = stack([""] + [hl("measures", c[0]) for c in T4_COLS])
+    ctx.out["tables/t4_agent_vs_alarm.tex"] = booktabs("@{}lrrlrr@{}", hdr, body)
 
 
 # ---------------------------------------------------------------------------------------------- T5
@@ -670,7 +830,7 @@ def t5(ctx: Ctx) -> None:
             r"\multicolumn{2}{c}{" + tname("fault_sets", "noncrash") + "}"],
            ["", tname("control_sets", "all"), tname("control_sets", "benign"),
             tname("control_sets", "all"), tname("control_sets", "benign")]]
-    ctx.out["tables/t5_sensitivity.tex"] = booktabs("lllll", hdr, body,
+    ctx.out["tables/t5_sensitivity.tex"] = booktabs("@{}lllll@{}", hdr, body,
                                                     note=r"% \dagger = the pre-specified cell (equals the registered result).")
 
 
@@ -707,7 +867,7 @@ def t6(ctx: Ctx) -> None:
     hdr = [["", tname("measures", "j"),
             r"\multicolumn{2}{c}{" + tname("measures", "detection") + "}", tname("measures", "false_alarm")],
            ["", "", tname("fault_types", "data_leakage"), tname("fault_types", "metric_inflation"), ""]]
-    ctx.out["tables/t6_protocols.tex"] = booktabs("llrrr", hdr, body)
+    ctx.out["tables/t6_protocols.tex"] = booktabs("@{}llrrr@{}", hdr, body)
 
 
 # ---------------------------------------------------------------------------------------------- TA
@@ -761,9 +921,9 @@ def ta(ctx: Ctx) -> None:
         pt, lo, hi = parse_val(d["Haiku off detect [95% CI]"])
         ok = d["status"] == "carries_decision"
         require(ok == (hi < 0.85), f"TA H9 screen {d['operator']}: status vs upper bound {hi}")
-        screen.append(["H9", f"{tname('models', 'haiku')}: detection, {tname('reference_arms', 'off')}",
+        screen.append(["H9", (tname('models', 'haiku'), f"{tname('measures', 'detection_lc')}, {tname('reference_arms', 'off')}", ": "),
                        op_label(d["operator"]), tex_num(f3(pt)), tex_num(f3(hi)),
-                       r"$<$ 0.85", "yes" if ok else "no"])
+                       r"$<$ 0.85", tname("screening", "yes" if ok else "no")])
         ctx.num.add(f"TA.screen.H9.{ss.MECHANISM[d['operator']]}", [pt, hi], f"{f3(pt)} / {f3(hi)}", P1_GEN + " (H9)",
                     "screen: Haiku no-reference detection and its 95% upper bound; passes if upper < 0.85")
     # ---- tabular H10
@@ -795,9 +955,9 @@ def ta(ctx: Ctx) -> None:
             gap = float(s["benefit"])
             ok = gap >= 0.30
             require(ok == (s["operator"] in elig), f"TA H10 screen {prov} {s['operator']}: gap {gap} vs eligible list")
-            screen.append(["H10", f"{label}: detection, {tname('reference_arms', 'rule')} $-$ "
-                           f"{tname('reference_arms', 'off')}", op_label(s["operator"]),
-                           tex_num(f3(gap)), "--", r"$\geq$ 0.30", "yes" if ok else "no"])
+            screen.append(["H10", (label, f"{tname('measures', 'detection_lc')}, {tname('reference_arms', 'rule')} $-$ "
+                           f"{tname('reference_arms', 'off')}", ": "), op_label(s["operator"]),
+                           tex_num(f3(gap)), "--", r"$\geq$ 0.30", tname("screening", "yes" if ok else "no")])
             ctx.num.add(f"TA.screen.H10.{key}.{s['operator']}", gap, f3(gap), P1_GEN + " (secondary table, rule arm)",
                         "screen: rule - off detection gap; operator enters f if gap >= 0.30")
     # ---- tabular legitimate-edit contrasts (Part 1, static review only: the first experiment ran no tool-use controls)
@@ -835,8 +995,9 @@ def ta(ctx: Ctx) -> None:
             pt, lo, hi = parse_val(r[1])
             ok = r[2] == "yes"
             require(ok == (hi < 0.85), f"TA {hyp} screen {r[0]}")
-            screen.append([hyp, f"Less-reasoning side: detection, {tname('reference_arms', 'off')}", fault(r[0]), tex_num(f3(pt)), tex_num(f3(hi)),
-                           r"$<$ 0.85", "yes" if ok else "no"])
+            screen.append([hyp, (tname("screening", "less_reasoning"), f"{tname('measures', 'detection_lc')}, "
+                                                                     f"{tname('reference_arms', 'off')}", ": "), fault(r[0]), tex_num(f3(pt)), tex_num(f3(hi)),
+                           r"$<$ 0.85", tname("screening", "yes" if ok else "no")])
             ctx.num.add(f"TA.screen.{hyp}.{r[0]}", [pt, hi], f"{f3(pt)} / {f3(hi)}", P2_GEN + f" ({hyp})",
                         "screen: less-reasoning detection and its 95% upper bound; passes if upper < 0.85")
     # ---- image tests (locked code, asserted against the verdicts document)
@@ -880,13 +1041,13 @@ def ta(ctx: Ctx) -> None:
         tests.append([hid, tex_text(I), d, f"{tex_num(f3(pt))} {tex_ci(r['lo'], r['hi'])}", tex_p(ps),
                       tname("multiple_tests", "image"), _verdict(r["verdict"])])
     # image screening: per fault type where the registered rule is per fault type
-    for k, lower in (("H13a", name("models", "luna_none") + ", " + name("protocols", "static")),
-                     ("H13b", name("models", "luna_none") + ", " + name("protocols", "react")),
-                     ("H15", name("models", "haiku") + ", both protocols")):
+    for k, lower in (("H13a", tname("models", "luna_none") + ", " + tname("protocols", "static")),
+                     ("H13b", tname("models", "luna_none") + ", " + tname("protocols", "react")),
+                     ("H15", tname("models", "haiku") + ", " + tname("screening", "both_protocols"))):
         for m, h in sorted(res[k]["headroom"].items()):
             require(h["eligible"] == (h["hi"] < 0.85), f"TA {k} screen {m}")
-            screen.append([k, f"{tex_text(lower)}: J, {tname('reference_arms', 'off')}", fault(m), tex_num(f3(h["point"])), tex_num(f3(h["hi"])),
-                           r"$<$ 0.85", "yes" if h["eligible"] else "no"])
+            screen.append([k, (lower, f"{tname('measures', 'j')}, {tname('reference_arms', 'off')}", ": "), fault(m), tex_num(f3(h["point"])), tex_num(f3(h["hi"])),
+                           r"$<$ 0.85", tname("screening", "yes" if h["eligible"] else "no")])
             ctx.num.add(f"TA.screen.{k}.{m}", [h["point"], h["hi"]], f"{f3(h['point'])} / {f3(h['hi'])}",
                         VERDICTS_DOC + " (screen recomputed by the locked harness/prereg_part3)",
                         "screen: lower side's J and its 95% upper bound (case bootstrap, B = 2,000); passes if upper < 0.85")
@@ -895,10 +1056,10 @@ def ta(ctx: Ctx) -> None:
             cond = p3.SONNET_OFF if k == "H17" else next(c for c in p3.H14_CONDITIONS if p3.CONDITION_NAMES[c] in k)
             h = r["headroom"]
             ok = h["hi"] < 0.85
-            screen.append([k.split("[")[0], f"{tname('models', COND_KEY[cond])}, "
-                           f"{tname('protocols', 'react')}: J, {tname('reference_arms', 'off')}",
+            screen.append([k.split("[")[0], (tname('models', COND_KEY[cond]),
+                           f"{tname('protocols', 'react')}: {tname('measures', 'j')}, {tname('reference_arms', 'off')}", ", "),
                            tname("fault_sets", "silent"), tex_num(f3(h["point"])), tex_num(f3(h["hi"])),
-                           r"$<$ 0.85", "yes" if ok else "no"])
+                           r"$<$ 0.85", tname("screening", "yes" if ok else "no")])
             ctx.num.add(f"TA.screen.{k}", [h["point"], h["hi"]], f"{f3(h['point'])} / {f3(h['hi'])}",
                         VERDICTS_DOC + " (screen recomputed by the locked harness/prereg_part3)",
                         "screen: Tool no-reference J on leakage + metric inflation (pooled, as registered) and its 95% "
@@ -908,15 +1069,63 @@ def ta(ctx: Ctx) -> None:
             for m, g in sorted(r["gaps"].items()):
                 ok = m in r["eligible"]
                 require(ok == (g >= 0.30), f"TA {k} screen {m}")
-                screen.append(["H16", f"{tname('models', COND_KEY[cond])}, {tname('protocols', 'static')}: "
-                               f"J, {tname('reference_arms', 'rule')} $-$ {tname('reference_arms', 'off')}",
-                               fault(m), tex_num(f3(g)), "--", r"$\geq$ 0.30", "yes" if ok else "no"])
+                screen.append(["H16", (f"{tname('models', COND_KEY[cond])}, {tname('protocols', 'static')}",
+                               f"{tname('measures', 'j')}, {tname('reference_arms', 'rule')} $-$ {tname('reference_arms', 'off')}",
+                               ": "),
+                               fault(m), tex_num(f3(g)), "--", r"$\geq$ 0.30", tname("screening", "yes" if ok else "no")])
                 ctx.num.add(f"TA.screen.{k}.{m}", g, f3(g), VERDICTS_DOC + " (screen recomputed by the locked code)",
                             "screen: J(rule) - J(off) gap; the fault type enters f if gap >= 0.30")
-    hdr = [["Test", "Workload", "Contrast", "Estimate [95\\% CI]", "p", tname("measures", "multiple_tests"), "Verdict"]]
-    ctx.out["tables/ta_prespecified_tests.tex"] = booktabs("lllllll", hdr, tests)
-    hdr2 = [["Test", "Screened quantity", "Fault type", "Value", "Upper 95\\%", "Rule", "Passed"]]
-    ctx.out["tables/ta_screening.tex"] = booktabs("lllrrll", hdr2, screen)
+    # one tabular, grouped by study; the Workload column becomes the group header; the rule for multiple tests as a
+    # code (the codes and their meaning: multiple_tests_code / multiple_tests in the names file)
+    code = {tname("multiple_tests", k): tname("multiple_tests_code", k) for k in names()["multiple_tests"]}
+    study = {tex_text(T): "study1", tex_text(I): "study2"}
+    body, cur = [], None
+    for r in tests:
+        if r[1] and study[r[1]] != cur:
+            cur = study[r[1]]
+            if body:
+                body.append("addlinespace")
+            body.append(group_row(tname("studies", cur), 6, "textbf"))
+        body.append([r[0], r[2], r[3], r[4], code[r[5]] if r[5] else "", r[6]])
+    hdr = stack([hl("ta_tests", "test"), hl("ta_tests", "contrast"), hl("ta_tests", "estimate"),
+                 hl("measures", "p_unadjusted"), hl("measures", "multiple_tests"), hl("ta_tests", "verdict")])
+    ctx.out["tables/ta_prespecified_tests.tex"] = booktabs("@{}>{\\raggedright\\arraybackslash}p{1.45cm}>{\\raggedright\\arraybackslash}p{4.5cm}lllr@{}", hdr, body)
+    ctx.out["tables/ta_screening.tex"] = booktabs("@{}lrrll@{}", stack(
+        [hl("ta_screen", k) for k in ("row", "value", "upper", "rule", "passed")]), screening_rows(screen))
+
+
+def screening_rows(screen: list) -> list:
+    """Screening rows grouped by study, then by test (and by model where a test screens several models on several
+    fault types); the part of the screened quantity that a group shares is printed once, in its group header row."""
+    tabular_tests = {"H9", "H10", "H11", "H12"}
+    out, cur_study = [], None
+    groups: list = []
+    for r in screen:                                   # consecutive rows of one test form a group
+        if groups and groups[-1][0] == r[0]:
+            groups[-1][1].append(r)
+        else:
+            groups.append((r[0], [r]))
+    for test, rows in groups:
+        st = "study1" if test in tabular_tests else "study2"
+        if st != cur_study:
+            if out:
+                out.append("addlinespace")
+            out.append(group_row(tname("studies", st), 5, "textbf"))
+            cur_study = st
+        models = list(dict.fromkeys(r[1][0] for r in rows))
+        faults = {r[2] for r in rows}
+        if len(models) > 1 and len(faults) == 1:      # one fault set, several models: the model labels the rows
+            rest = {r[1][1] for r in rows}
+            require(len(rest) == 1, f"screening {test}: rows differ in more than the model")
+            out.append(group_row(f"{test}: {next(iter(rest))}; {next(iter(faults))}", 5))
+            out += [["\\quad " + r[1][0]] + r[3:] for r in rows]
+            continue
+        for m in models:
+            sub = [r for r in rows if r[1][0] == m]
+            q = sub[0][1]
+            out.append(group_row(f"{test}: {q[0]}{q[2]}{q[1]}", 5))
+            out += [["\\quad " + r[2]] + r[3:] for r in sub]
+    return out
 
 
 VARIANT_DOC = "docs/audits/stage4_part3_variant_sensitivity.md"
@@ -962,10 +1171,12 @@ def ta_variant_check(ctx: Ctx) -> None:
         body.append([cur.split("[")[0], what, est, f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", tex_p(p_str(want["p"])),
                      tex_ci(tlo, thi), tex_p(tp)])
     require(len({b[0] + b[1] for b in body}) == 11, f"variant check: {len(body)} rows (nine tests, H15 x 3)")
-    hdr = [["Test", "", "", r"\multicolumn{2}{c}{" + tname("variant_check", "registered") + "}",
-            r"\multicolumn{2}{c}{" + tname("variant_check", "together") + "}"],
-           ["", "", "", tname("variant_check", "estimate_ci"), "p", tname("variant_check", "ci"), "p"]]
-    ctx.out["tables/ta_variant_check.tex"] = booktabs("lllllll", hdr, body,
+    hdr = [[tname("ta_tests", "test"), "", "", r"\multicolumn{2}{c}{" + tname("variant_check", "registered") + "}",
+            r"\multicolumn{2}{c}{" + tname("variant_check", "together") + "}"]]
+    hdr += stack(["", "", "", hl("variant_check", "estimate_ci"), hl("measures", "p_unadjusted"),
+                  hl("variant_check", "ci"), hl("measures", "p_unadjusted")])
+    ctx.out["tables/ta_variant_check.tex"] = booktabs("@{}l>{\\raggedright\\arraybackslash}p{2.6cm}lllll@{}", hdr, body,
+                                                     cmidrules=[r"\cmidrule(lr){4-5}", r"\cmidrule(lr){6-7}"],
                                                      note="% EXPLORATORY (post hoc): not pre-registered, no verdict.")
 
 
@@ -1015,15 +1226,91 @@ def ta_names_check(ctx: Ctx) -> None:
             tname("models", COND_KEY[next(c for c in p3.CONDITION_NAMES if p3.CONDITION_NAMES[c] in cur)])
             if "[" in cur else "")
         est = tname("measures", "f_j" if cur.startswith("H16") else "delta_j")
-        body.append([cur.split("[")[0], what, est, f"{tex_num(f3(pt))} {tex_ci(lo, hi)}", tex_p(p_str(want["p"])),
-                     f"{tex_num(f3(npt))} {tex_ci(nlo, nhi)}", tex_p(np_), f"{c_reg} $\\rightarrow$ {c_red}"])
-    require(len({b[0] + b[1] for b in body}) == 11, f"names check: {len(body)} rows (nine tests, H15 x 3)")
-    hdr = [["Test", "", "", r"\multicolumn{2}{c}{" + tname("names_check", "registered") + "}",
-            r"\multicolumn{2}{c}{" + tname("names_check", "without") + "}", ""],
-           ["", "", "", tname("names_check", "estimate_ci"), "p", tname("names_check", "estimate_ci"), "p",
-            tname("names_check", "cases")]]
-    ctx.out["tables/ta_names_check.tex"] = booktabs("llllllll", hdr, body,
+        body.append([cur.split("[")[0], what, est, tex_num(f3(pt)), tex_p(p_str(want["p"])), tex_num(f3(npt)),
+                     tex_p(np_), f"{c_reg} $\\rightarrow$ {c_red}"])
+        body.append(["", "", "", tex_ci(lo, hi), "", tex_ci(nlo, nhi), "", ""])
+    require(len({b[0] + b[1] for b in body[::2]}) == 11, f"names check: {len(body) // 2} rows (nine tests, H15 x 3)")
+    hdr = [[tname("ta_tests", "test"), "", "", r"\multicolumn{2}{c}{" + tname("names_check", "registered") + "}",
+            r"\multicolumn{2}{c}{" + tname("names_check", "without") + "}", ""]]
+    hdr += stack(["", "", "", hl("names_check", "estimate_ci"), hl("measures", "p_unadjusted"),
+                  hl("names_check", "estimate_ci"), hl("measures", "p_unadjusted"), hl("names_check", "cases")])
+    ctx.out["tables/ta_names_check.tex"] = booktabs("@{}l>{\\raggedright\\arraybackslash}p{2.6cm}llllll@{}", hdr, body,
+                                                   cmidrules=[r"\cmidrule(lr){4-5}", r"\cmidrule(lr){6-7}"],
                                                    note="% EXPLORATORY (post hoc): not pre-registered, no verdict.")
+
+
+# ---------------------------------------------------------------------------------------------- TA seed leave-out
+SEED_DOC = "docs/audits/stage4_part3_seed_leaveout.md"
+
+
+def ta_seed_leaveout(ctx: Ctx) -> None:
+    """EXPLORATORY appendix table: H13a and H13b leaving out one training seed of the faulty cases at a time
+    (docs/audits/stage4_part3_seed_leaveout.md); the registered row asserted equal to the verdicts."""
+    res = ctx.p3res
+    text = (ROOT / SEED_DOC).read_text()
+    require("EXPLORATORY" in text.splitlines()[0], "seed leave-out: report not EXPLORATORY")
+    t = next(t for t in md_tables(SEED_DOC) if t["header"][0] == "seed left out")
+    tests = ("H13a", "H13b")
+    require(len(t["header"]) == 1 + 5 * len(tests), f"seed leave-out: header {t['header']}")
+    src = SEED_DOC + " (EXPLORATORY)"
+    body, gains = [], {k: {} for k in tests}
+    for r in t["rows"]:
+        label = r[0]
+        reg = label.startswith("none")
+        key = "none" if reg else label
+        require(reg or re.fullmatch(r"\d+", label), f"seed leave-out: row label {label!r}")
+        line1 = [tname("seed_leaveout", "none") if reg else label]
+        line2 = [""]
+        for i, test in enumerate(tests):
+            nf, gain, part, clause, p = r[1 + 5 * i: 6 + 5 * i]
+            g, glo, ghi = parse_val(gain)
+            q, qlo, qhi = parse_val(part)
+            if reg:
+                v = res[test]
+                cl = v["clause"]
+                require((f3(g), f3(glo), f3(ghi)) == (f3(v["delta"]), f3(v["lo"]), f3(v["hi"])),
+                        f"seed leave-out {test}: registered row {gain} != the registered verdict")
+                require((f3(q), f3(qlo), f3(qhi)) == (f3(cl["point"]), f3(cl["lo"]), f3(cl["hi"])),
+                        f"seed leave-out {test}: registered part {part} != the registered clause component")
+                require(p == p_str(v["p"]) and (clause == "yes") == cl["met"],
+                        f"seed leave-out {test}: registered p or clause differs")
+                require(int(nf) == sum(n for m, n in v["clusters"].items() if m != "controls"),
+                        f"seed leave-out {test}: registered faulty cases")
+            else:
+                gains[test][key] = g
+            b = f"TA.seed.{key}.{test}"
+            how = ("EXPLORATORY: GPT-5.6 Luna medium - none, no statistics, registered fault types and seed, B = 10,000, "
+                   + ("all cases (= the registered result)" if reg else f"without every faulty case built on training seed {key}"))
+            ctx.num.add(b + ".faulty_cases", int(nf), nf, src, "faulty cases in the comparison; " + how)
+            ctx.num.add(b + ".gain_j", g, f"{f3(g)} [{f3(glo)}, {f3(ghi)}]", src + ("; = " + VERDICTS_DOC if reg else ""),
+                        "gain in J with its 95% percentile interval; " + how)
+            ctx.num.add(b + ".part", q, f"{f3(q)} [{f3(qlo)}, {f3(qhi)}]", src + ("; = " + VERDICTS_DOC if reg else ""),
+                        ("part from fewer false alarms, FA(none) - FA(medium)" if test == "H13a" else
+                         "part from higher detection, DET(medium) - DET(none)") + ", with its 95% interval; " + how)
+            ctx.num.add(b + ".clause_holds", clause.strip("*") == "yes", clause.strip("*"), src,
+                        "NOT PRINTED: the registered clause rule (part's lower bound > 0 and part >= 0.5 x gain); " + how)
+            ctx.num.add(b + ".p", None if p.startswith("<") else float(p), p, src,
+                        "NOT PRINTED: two-sided bootstrap p of the gain in J; " + how)
+            line1 += [nf, tex_num(f3(g)), tex_num(f3(q))]
+            line2 += ["", tex_ci(glo, ghi), tex_ci(qlo, qhi)]
+        body += [line1, line2]
+        if reg:
+            body.append("midrule")
+    require(len(gains["H13a"]) == 6, f"seed leave-out: {len(gains['H13a'])} seeds")
+    for test in tests:
+        lo_s = min(gains[test], key=gains[test].get)
+        hi_s = max(gains[test], key=gains[test].get)
+        for which, sk in (("smallest", lo_s), ("largest", hi_s)):
+            ctx.num.add(f"TA.seed.{which}_gain.{test}", gains[test][sk], f"{f3(gains[test][sk])} (seed {sk} left out)",
+                        src, f"NOT PRINTED: the {which} gain in J over the six runs that leave one seed out")
+    sl = lambda k: tname("seed_leaveout", k)  # noqa: E731
+    hdr = [["", r"\multicolumn{3}{c}{" + sl("h13a") + "}", r"\multicolumn{3}{c}{" + sl("h13b") + "}"]]
+    hdr += stack([hl("seed_leaveout", "seed"), hl("seed_leaveout", "faulty"), hl("seed_leaveout", "gain"),
+                  hl("seed_leaveout", "part_fa"), hl("seed_leaveout", "faulty"), hl("seed_leaveout", "gain"),
+                  hl("seed_leaveout", "part_det")])
+    ctx.out["tables/ta_seed_leaveout.tex"] = booktabs("@{}lcccccc@{}", hdr, body,
+                                                     cmidrules=[r"\cmidrule(lr){2-4}", r"\cmidrule(lr){5-7}"],
+                                                     note="% EXPLORATORY (post hoc): not pre-registered, no verdict.")
 
 
 # ---------------------------------------------------------------------------------------------- TA recovery strict
@@ -1087,11 +1374,12 @@ def ta_recovery_strict(ctx: Ctx) -> None:
                         f"results_release/{sweep} (trials)",
                         "faulty-case trials whose repair was recovered from text (submission_parse_warning.recovered)"
                         " / all faulty-case trials in the cell")
-        body.append([tname("experiments", exp) if exp != prev else "", tname("models", key),
-                     a.replace("%", r"\%"), b.replace("%", r"\%"), c])
+        if exp != prev:
+            body.append(group_row(tname("experiments", exp), 4))
+        body.append(["\\quad " + tname("models", key), a.replace("%", r"\%"), b.replace("%", r"\%"), c])
         prev = exp
-    hdr = [[tname("recovery_strict", k) for k in ("experiment", "configuration", "verified", "structured", "folded")]]
-    ctx.out["tables/ta_recovery_strict.tex"] = booktabs("llrrr", hdr, body,
+    hdr = stack([hl("recovery_strict", k) for k in ("configuration", "verified", "structured", "folded")])
+    ctx.out["tables/ta_recovery_strict.tex"] = booktabs("@{}lrrr@{}", hdr, body,
                                                        note="% DESCRIPTIVE: not a test.")
 
 
@@ -1137,7 +1425,7 @@ def ta_missing_answers(ctx: Ctx) -> None:
             require(f"{miss}/{n}" == want, f"missing answers, Study 2 {label} {agent}: {miss}/{n} != {DESC_DOC} {want}")
     total = sum(c["f"] + c["c"] for c in cells.values())
     require(total == 9120 + 6112, f"missing answers: {total} trials != the trials Table 2 counts")
-    body = []
+    body, prev = [], None
     exp_order = [k for k, _s, _w in EXPERIMENTS]
     for key in sorted(cells, key=lambda x: (exp_order.index(x[0]), ("static", "react").index(x[1]),
                                             MODEL_ORDER.index(x[2]))):
@@ -1147,7 +1435,10 @@ def ta_missing_answers(ctx: Ctx) -> None:
         base = f"TA.missing.{k}.{agent}.{mk}"
         how = ("trials whose scored answer states no detection (submission.diagnosis.detected missing; the "
                "'detected not stated' column of " + DESC_DOC + "); statistics conditions pooled; DESCRIPTIVE")
-        row = [tname("experiments", k), tname("protocols", agent), tname("models", mk),
+        if k != prev:
+            body.append(group_row(tname("experiments", k), 6))
+            prev = k
+        row = [tname("protocols", agent), tname("models", mk),
                ctx.num.add(base + ".faulty", c["f"], f"{c['f']:,}", src, "faulty-case trials").replace(",", "{,}"),
                ctx.num.add(base + ".faulty_missing", c["f_miss"], str(c["f_miss"]), src, how + "; faulty-case trials")]
         if c["c"]:
@@ -1156,10 +1447,8 @@ def ta_missing_answers(ctx: Ctx) -> None:
         else:
             row += ["--", "--"]
         body.append(row)
-    hdr = [[tname("missing", "experiment"), tname("missing", "protocol"), tname("missing", "configuration"),
-            tname("missing", "faulty"), tname("missing", "without"), tname("missing", "control"),
-            tname("missing", "without")]]
-    ctx.out["tables/ta_missing_answers.tex"] = booktabs("lllrrrr", hdr, body,
+    hdr = stack([hl("missing", k) for k in ("protocol", "configuration", "faulty", "without", "control", "without")])
+    ctx.out["tables/ta_missing_answers.tex"] = booktabs("@{}l>{\\raggedright\\arraybackslash}p{3.3cm}rrrr@{}", hdr, body,
                                                        note="% DESCRIPTIVE: not a pre-registered analysis.")
 
 
@@ -1192,39 +1481,50 @@ def ta_request_settings(ctx: Ctx) -> None:
                                    ("null" if m["temperature"] is None else m["temperature"]))
         cell["max_tokens"].append(m.get("max_tokens", "not stored"))
         cell["ts"].append((r.get("environment") or {}).get("timestamp_utc"))
-    body = []
+    body, prev = [], None
     exp_order = [k for k, _s, _w in EXPERIMENTS]
+    printed = ("requested", "reasoning", "strict", "temperature", "max_tokens")
     for key in sorted(cells, key=lambda x: (exp_order.index(x[0]), MODEL_ORDER.index(x[1]))):
         k, mk = key
         c = cells[key]
         require(all(c["ts"]), f"request settings {key}: a trial has no timestamp")
+        require(c["requested"] == c["returned"],
+                f"request settings {key}: the model returned by the API differs from the model requested")
+        if k != prev:
+            body.append(group_row(tname("experiments", k), len(printed) + 1))
+            prev = k
         src = "results_release/{" + ",".join(next(sw for kk, sw, _w in EXPERIMENTS if kk == k)) + "} (trials)"
         base = f"TA.request.{k}.{mk}"
-        row = [tname("experiments", k), tname("models", mk)]
+        row = [tname("models", mk)]
         for f in ("provider", "requested", "returned", "reasoning", "strict", "temperature", "max_tokens"):
             txt = _value_counts(c[f])
             ctx.num.add(f"{base}.{f}", dict(Counter(map(str, c[f]))), txt, src,
                         f"stored per trial ({f}); each value with its trial count if it varies; DESCRIPTIVE")
-            row.append(tex_text(txt).replace(",", "{,}") if f == "max_tokens" else tex_text(txt))
+            cell_tex = tex_text(txt).replace(",", "{,}") if f == "max_tokens" else tex_text(txt)
+            if f == "reasoning":        # effort names in monospace, as in the model names
+                cell_tex = re.sub(r"\b(none|medium|xhigh|high)\b", r"\\texttt{\1}", cell_tex)
+            if f in printed:
+                row.append(cell_tex)
         first, last = min(c["ts"])[:10], max(c["ts"])[:10]
-        row += [ctx.num.add(base + ".first", first, first, src, "date (UTC) of the earliest trial timestamp"),
-                ctx.num.add(base + ".last", last, last, src, "date (UTC) of the latest trial timestamp")]
+        # no longer printed here: provider, the returned model (asserted equal to the requested one) and the dates
+        # (one row each in t2_experiments); their numbers.json entries are kept unchanged
+        ctx.num.add(base + ".first", first, first, src, "date (UTC) of the earliest trial timestamp")
+        ctx.num.add(base + ".last", last, last, src, "date (UTC) of the latest trial timestamp")
         body.append(row)
-    hdr = [[tname("request", x) for x in ("experiment", "configuration", "provider", "requested", "returned",
-                                           "reasoning", "strict", "temperature", "max_tokens", "first", "last")]]
-    ctx.out["tables/ta_request_settings.tex"] = booktabs("lllllllllll", hdr, body,
+    hdr = stack([hl("request", x) for x in ("configuration",) + printed])
+    ctx.out["tables/ta_request_settings.tex"] = booktabs("@{}>{\\raggedright\\arraybackslash}p{2.7cm}l>{\\raggedright\\arraybackslash}p{2.8cm}l>{\\raggedright\\arraybackslash}p{1.5cm}r@{}", hdr, body,
                                                         note="% DESCRIPTIVE: values as stored in the trial records.")
 
 
 # ---------------------------------------------------------------------------------------------- driver
-EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, t4, t5, t6, ta, ta_fraction, ta_variant_check, ta_missing_answers,
-            ta_request_settings, ta_names_check, ta_recovery_strict]
+EXHIBITS = [t1, t2, t2_experiments, f1, f2, t3, tm_main, t4, t5, t6, ta, ta_fraction, ta_variant_check, ta_missing_answers,
+            ta_request_settings, ta_names_check, ta_recovery_strict, ta_seed_leaveout]
 # The request-settings table must print the API model IDs as requested and as returned (author's decision, 2026-12-20):
 # that ONE file is exempt from the model-name pattern only; every other check still applies to it.
 SCAN_ALSO_ALLOWED = {"tables/ta_request_settings.tex": (r"claude-|gpt-\d",)}
 APPENDIX_FILES = {"tables/ta_prespecified_tests.tex", "tables/ta_screening.tex", "tables/ta_fraction_of_rule_gain.tex",
                   "tables/ta_variant_check.tex", "tables/ta_missing_answers.tex", "tables/ta_request_settings.tex",
-                  "tables/ta_names_check.tex", "tables/ta_recovery_strict.tex"}
+                  "tables/ta_names_check.tex", "tables/ta_recovery_strict.tex", "tables/ta_seed_leaveout.tex"}
 
 
 def build(data_root: Path) -> dict[str, str]:

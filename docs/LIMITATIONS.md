@@ -867,7 +867,12 @@ exploratory follow-up; no verdict changes).**
    registered, and reports both intervals, their width ratio and an exploratory Holm over the new p-values. The
    tabular Parts 1 and 2 are not re-analysed.
 3. **Not addressed.** The same seeds are reused across fault types (each mechanism is built on seeds 42–47 at each
-   strength), so cases of different mechanisms are not seed-independent; no analysis resamples across that reuse.
+   strength), so cases of different mechanisms are not seed-independent; no analysis resamples across that reuse. *(Added
+   2026-12-21.)* `docs/audits/stage4_part3_seed_leaveout.md` (EXPLORATORY, post hoc; `make verify-part3-seed-leaveout`)
+   repeats H13a and H13b six times, each time leaving out every faulty case built on one training seed (42–47; 90 and
+   60 faulty cases left, all 104 controls kept): the gain in J ranges from 0.416 to 0.441 (H13a; registered 0.429) and
+   from 0.183 to 0.250 (H13b; registered 0.208), no interval reaches 0 and the registered clause holds in every run.
+   It does not resample across the seed reuse and gives no verdict.
 
 **L46 — Image training at seed 43 is not identical on AMD EPYC 7763 and EPYC 9V74; the 2026-09-30 image
 certification relied on agreement shown on the tabular workload only. Repair verification shows no CPU dependence in

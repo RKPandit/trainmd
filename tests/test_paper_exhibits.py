@@ -124,7 +124,7 @@ def test_numbers_json_entries_are_complete():
         pytest.skip("exhibits not generated yet")
     d = json.loads(nums.read_text())
     assert d and all(set(v) == {"value", "printed", "source", "how"} and v["source"] and v["how"] for v in d.values())
-    assert all(re.match(r"^(T[1-6]|F[12][AB]?|TA)\.", k) for k in d)
+    assert all(re.match(r"^(T[1-6]|TM|F[12][AB]?|TA)\.", k) for k in d)
 
 
 def test_model_name_exemption_is_one_file_and_one_pattern():
